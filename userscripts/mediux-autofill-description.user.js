@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name          Mediux - Auto-fill description field
-// @version       1.1.0
+// @version       1.1.1
 // @description   Adds a button to auto-fill the description field with attribution text
 // @author        Journey Over
 // @license       MIT
@@ -27,6 +27,7 @@
   const TEXTAREA_SELECTOR = 'textarea';
   const SETTLE_DELAY_MS = 100;
   const FLASH_DELAY_MS = 1500;
+  const INJECT_DELAY_MS = 150;
 
   const BUTTON_CLASSES = [
     'group/button relative inline-flex shrink-0 items-center justify-center',
@@ -184,7 +185,7 @@
     button.textContent = BUTTON_LABEL;
   }
 
-  function createButton(container) {
+  function createButton(toolbar) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `${BUTTON_CLASS} ${BUTTON_CLASSES}`;
@@ -193,7 +194,9 @@
     button.setAttribute('aria-label', button.title);
 
     button.addEventListener('click', async () => {
-      const filled = await fillEditor(container);
+      // Resolve the editor at click time; the page may have swapped it out since injection.
+      const container = findEditorContainer(toolbar);
+      const filled = container ? await fillEditor(container) : false;
       if (!filled) logger.warn('Attribution text was not inserted.');
       flashButton(button, filled ? 'Filled!' : 'Failed');
     });
@@ -220,7 +223,7 @@
       const container = findEditorContainer(toolbar);
       if (!container) continue;
 
-      const button = createButton(container);
+      const button = createButton(toolbar);
       const modeToggle = toolbar.querySelector('.ml-auto');
 
       if (modeToggle?.parentElement === toolbar) {
@@ -231,8 +234,21 @@
     }
   }
 
-  const observer = new MutationObserver(debounce(injectButtons, 150));
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Throttle rather than debounce: a debounce never fires while the page keeps
+  // mutating (SPA route changes, animations), which would starve re-injection.
+  let injectionQueued = false;
+
+  function scheduleInjection() {
+    if (injectionQueued) return;
+    injectionQueued = true;
+    setTimeout(() => {
+      injectionQueued = false;
+      injectButtons();
+    }, INJECT_DELAY_MS);
+  }
+
+  // Observe the root so a replaced <body> during navigation can't orphan the observer.
+  new MutationObserver(scheduleInjection).observe(document.documentElement, { childList: true, subtree: true });
 
   injectButtons();
 })();
