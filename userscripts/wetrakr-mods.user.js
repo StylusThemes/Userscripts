@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name          WeTrakr - Mods
-// @version       2.2.0
+// @version       3.0.0-dev
 // @description   Modifications and enhancements for WeTrakr
 // @author        Journey Over
 // @license       MIT
@@ -41,7 +41,6 @@
 
   const SELECTORS = Object.freeze({
     metaBox: '.detail-meta-box--desktop',
-    titleStack: '.title-stack',
     trackingTitle: '.detail-grid--min .title-stack .we-heading-1 span.we-link-none',
     externalLinks: '.detail-tags a.detail-tag',
     timestampTargets: '.entity-release-date, .detail-status-badge--airing, .media-item__progress-bar-text--episode',
@@ -53,7 +52,7 @@
   });
 
   // Elements the script itself creates or manages. Mutations that only touch these never need a new pass
-  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-clone, .rs-dub-info, .rs-tracking-title-link';
+  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-tracking-title-link';
   const OWN_STYLE_ID = 'rs-profile-menu-visibility';
 
   const DUB_LANGUAGES = MyDubList.LANGUAGES;
@@ -88,6 +87,7 @@
     profileLink('MyStuff', 'My Stuff', '/profile/mystuff'),
     profileLink('Activity', 'Activity', '/profile/activity'),
     profileLink('Stats', 'Stats', '/profile/stats'),
+    profileLink('Wrapped', 'Wrapped', '/profile/wrapped'),
     profileLink('Settings', 'Settings', '/profile/settings')
   ]);
 
@@ -216,20 +216,7 @@
     /* Hide 'rate now' button */
     .detail-grid--person .detail-info-stats { display: none; }
 
-    /* ===== Status Badge ===== */
-    /* Hide the original badge once its clone takes the slot above the title */
-    .rs-hidden-original { display: none !important; }
-
-    /* ===== Title Stack: Movies + Shows + Tracking ===== */
-    [class="detail-grid"] .title-stack, .detail-grid--min .title-stack { display: flex; flex-direction: column; }
-    /* Airing badge clone: first, own line, above h1 */
-    [class="detail-grid"] .title-stack .detail-status-badge.rs-clone, .detail-grid--min .title-stack .detail-status-badge.rs-clone { order: 0; width: fit-content; margin-bottom: 8px; }
-    /* Title: second */
-    [class="detail-grid"] .title-stack .we-heading-1, .detail-grid--min .title-stack .we-heading-1 { order: 1; display: unset !important; font-size: 26px; }
-    /* Date, seasons, episodes, and runtime line: third */
-    [class="detail-grid"] .title-stack .detail-status-line.detail-meta-line, .detail-grid--min .title-stack .detail-status-line.detail-meta-line { order: 2; margin-bottom: var(--space-2); }
-    /* Genre line with hidden airing badge: fourth, below meta line */
-    [class="detail-grid"] .title-stack .detail-status-line:not(.detail-meta-line), .detail-grid--min .title-stack .detail-status-line:not(.detail-meta-line) { order: 3; }
+    /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
     .rs-tracking-title-link { text-decoration: none !important; color: inherit !important; cursor: pointer; }
     .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
@@ -302,10 +289,6 @@
     /* ========================================================================== */
     /* Profile Overview                                                           */
     /* ========================================================================== */
-
-    /* ===== Stats Cards ===== */
-    /* Lighten the stats card background */
-    .stats-card { background: #282e38 !important; }
 
     /* ===== Badges ===== */
     /* Hide the separater */
@@ -731,34 +714,6 @@
       if (converted === original) return false;
       node.nodeValue = converted;
       return true;
-    }
-  };
-
-  const StatusBadgeFeature = {
-    BADGE_SELECTOR: '.detail-status-badge--airing:not(.rs-hidden-original):not(.rs-clone), .detail-status-badge--status:not(.rs-hidden-original):not(.rs-clone)',
-
-    reset() {
-      for (const clone of $$('.rs-clone')) clone.remove();
-      for (const original of $$('.rs-hidden-original')) original.classList.remove('rs-hidden-original');
-    },
-
-    apply() {
-      const stacks = $$(SELECTORS.titleStack);
-      if (!stacks.length) return;
-
-      const titleStack = [...stacks].find(element => element.offsetParent !== null);
-      if (!titleStack || $('.rs-clone', titleStack)) return;
-
-      const heading = $('.we-heading-1', titleStack);
-      const statusBadge = $('.detail-status-line:not(.detail-meta-line)', titleStack)?.querySelector(this.BADGE_SELECTOR);
-      if (!heading || !statusBadge) return;
-
-      statusBadge.classList.add('rs-hidden-original');
-
-      const clone = statusBadge.cloneNode(true);
-      clone.classList.remove('rs-hidden-original');
-      clone.classList.add('rs-clone');
-      titleStack.prepend(clone);
     }
   };
 
@@ -1612,9 +1567,7 @@
     framePending: false,
     observer: null,
 
-    // Order matters: the badge clone must exist before the dub row is rendered
     features: Object.freeze([
-      ['status badge', StatusBadgeFeature],
       ['tracking title', TrackingTitleFeature],
       ['timestamps', TimestampFeature],
       ['reviews', ReviewFeature],
@@ -1628,7 +1581,6 @@
       const previousPath = this.lastPath;
       this.lastPath = location.pathname;
 
-      StatusBadgeFeature.reset();
       TrackingTitleFeature.reset();
       DubService.cancel();
       DubView.clear();
