@@ -168,13 +168,6 @@
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
     svg.ring { display: none !important; }
 
-    /* ===== Actor Credit Bar ===== */
-    .media-item__sort-badge { background: #6B3041 !important; }
-
-    /* ===== Chips + Filter Badges ===== */
-    /* Darken active filter chips and badges */
-    .active-chip, .filter-badge { background: #2a2f39 !important; }
-
     /* ========================================================================== */
     /* Detail Pages                                                               */
     /* ========================================================================== */
@@ -188,33 +181,12 @@
     .watching-details--all-watched { display: none !important; }
     /* Hide fully-watched progress bar (100% fill) since it adds no information */
     .watching-progress:has(.watching-progress__fill[style*="100%"]) { display: none !important; }
-    /* Hide trailer section when no trailer is available */
-    .trailer-section:has(.trailer--placeholder) { display: none !important; }
-    /* Director + Creator */
-    .detail-grid__info .detail-overview-block .detail-directed-by { margin-bottom: 20px !important; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by { font-weight: 700; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body { font-weight: 400; text-decoration: none; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body:hover { color: #8283ff; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body:first-of-type { margin-left: 4px; }
-    /* Remove backgrounds on info items */
-    .detail-grid--person [class="detail-status-line"] .detail-status-badge, [class="detail-grid"] .detail-status-line.detail-meta-line .detail-status-badge, .detail-status-line.detail-meta-row .detail-status-badge, .detail-grid--min .detail-status-line.detail-meta-line .detail-status-badge { background: none !important; padding: 0px !important; }
-    .detail-grid--person [class="detail-status-line"] .detail-status-badge + .detail-status-badge::before, [class="detail-grid"] .detail-status-line.detail-meta-line .detail-status-badge + .detail-status-badge::before, .detail-status-line.detail-meta-row .detail-status-badge + .detail-status-badge::before, .detail-grid--min .detail-status-line.detail-meta-line .detail-status-badge + .detail-status-badge::before { content: "∙"; margin: 0 10px 0 4px; font-weight: bold; }
-    /* Add background on tag buttons */
-    .detail-status-badge--genre { text-decoration: none !important; background: #ffffff30 !important; padding: 3px 10px !important; margin: 0 6px 0px 0 !important; }
-    /* Spacing for ratings element */
-    .detail-info-stats { margin-top: 15px; height: 40px; }
     /* 'See more' link [Actor / Show] */
     .overview-toggle .see-toggle { display: block; margin: 12px 0 0px 0; }
     .overview-toggle .see-toggle::first-letter { text-transform: uppercase; }
     .overview-toggle .see-toggle::after { content: "➜"; }
     /* Remove the double gap on the sidebar when there is hidden sidebar items */
     .head-actions__projected:not(:has(> :not(.is-layout-hidden))) { display: none !important; }
-
-    /* ===== Title Stack: Actor ===== */
-    /* Remove margin on the department badge (e.g., "Acting") next to name */
-    .detail-grid--person .person-badge-department { margin-left: 0px !important; }
-    /* Hide 'rate now' button */
-    .detail-grid--person .detail-info-stats { display: none; }
 
     /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
