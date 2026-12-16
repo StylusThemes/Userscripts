@@ -204,6 +204,12 @@
     .rs-tracking-title-link { text-decoration: none !important; color: inherit !important; cursor: pointer; }
     .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
 
+    /* ==== Side Bar ==== */
+    /* Match the sidebar labels and tags to the small metadata text size */
+    .popularity-trend-box__label, .detail-meta-box__label, .detail-tags .detail-tag { font-size: 12px !important; }
+    /* Keep the current popularity value slightly larger than its label */
+    .popularity-trend__current { font-size: 14px !important; }
+
     /* ===== Dub Information ===== */
     .detail-meta-box .rs-dub-info { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4); }
     .detail-meta-box .rs-dub-info .detail-meta-box__label { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; font-size: var(--font-size-0); font-weight: 600; color: #fff; letter-spacing: 0.04em; line-height: 1.4; margin: 0; }
