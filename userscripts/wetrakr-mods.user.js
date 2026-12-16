@@ -196,6 +196,8 @@
     .overview-toggle .see-toggle::after { content: "➜"; }
     /* Remove the double gap on the sidebar when there is hidden sidebar items */
     .head-actions__projected:not(:has(> :not(.is-layout-hidden))) { display: none !important; }
+    /* Add background on tag buttons and change font size */
+    .detail-status-badge--genre { font-size: 12px !important; text-decoration: none !important; background:#ffffff30 !important; padding:3px 10px !important; margin:0 6px 0 0 !important }
 
     /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
@@ -274,6 +276,10 @@
     /* ===== Stats Cards ===== */
     /* stats card text elements to 12px font size */
     .stats-card .stats-card__chip, .stats-card .stats-card__detail-line, .stats-card .stats-card__detail-value { font-size: 12px !important; }
+
+    /* ===== Next Episodes ===== */
+    /* Hide the air date/time line inside the Next Episodes section on the overview page */
+    #nexttowatch .episode-item__date-line { display: none !important; }
 
     /* ===== Badges ===== */
     /* Hide the separater */
