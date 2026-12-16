@@ -166,7 +166,13 @@
 
     /* ===== Progress Ring ===== */
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
-    svg.ring { display: none !important; }
+    svg.ring, .acct-hero__ring { display: none !important; }
+
+    /* ===== Font Size Changes ===== */
+    /* episode title */
+    .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-size: 12px !important; font-weight: unset !important; }
+    /* date and time on media, episode, and mock date chips */
+    .media-item__date-chip, .episode-item__date-chip, .il-mock__date-chip { font-size: 12px !important; }
 
     /* ========================================================================== */
     /* Detail Pages                                                               */
@@ -261,6 +267,10 @@
     /* ========================================================================== */
     /* Profile Overview                                                           */
     /* ========================================================================== */
+
+    /* ===== Stats Cards ===== */
+    /* stats card text elements to 12px font size */
+    .stats-card .stats-card__chip, .stats-card .stats-card__detail-line, .stats-card .stats-card__detail-value { font-size: 12px !important; }
 
     /* ===== Badges ===== */
     /* Hide the separater */
