@@ -174,6 +174,8 @@
     .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-size: 12px !important; font-weight: unset !important; }
     /* date and time on media, episode, and mock date chips */
     .media-item__date-chip, .episode-item__date-chip, .il-mock__date-chip { font-size: 12px !important; }
+    /* watched details */
+    .watched-details__watched-at-text { font-size: 12px !important }
 
     /* ========================================================================== */
     /* Detail Pages                                                               */
