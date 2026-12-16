@@ -290,6 +290,18 @@
     .username-row .profile-level { display: none !important }
 
     /* ========================================================================== */
+    /* Profile Next to Watch                                                           */
+    /* ========================================================================== */
+
+    /* ===== Next to Watch ===== */
+    /* Hide the date on Continue Watching cards without touching the other next-to-watch sections */
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/continue"]) .media-item__date-line,
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/continue"]) .entity-release-date { display: none !important; }
+    /* Hide the date and time on Next Episodes cards without touching the other next-to-watch sections */
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/episodes"]) .episode-item__date-line,
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/episodes"]) .entity-release-date { display: none !important; }
+
+    /* ========================================================================== */
     /* Navigation + Menus                                                         */
     /* ========================================================================== */
 
