@@ -85,6 +85,7 @@
     profileLink('Lists', 'Lists', '/profile/lists'),
     profileLink('Library', 'Library', '/profile/library'),
     profileLink('MyStuff', 'My Stuff', '/profile/mystuff'),
+    profileLink('Recommended', 'For You', '/profile/recommended'),
     profileLink('Activity', 'Activity', '/profile/activity'),
     profileLink('Stats', 'Stats', '/profile/stats'),
     profileLink('Wrapped', 'Wrapped', '/profile/wrapped'),
@@ -166,7 +167,7 @@
 
     /* ===== Progress Ring ===== */
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
-    svg.ring, .acct-hero__ring { display: none !important; }
+    svg.ring, .acct-hero__ring, .list-owner-ring { display: none !important; }
 
     /* ===== Font Size Changes ===== */
     /* episode title */
@@ -277,6 +278,8 @@
     .profile-head .profile-headline-stats__sep { display: none !important; }
     /* Hide the badges container */
     .profile-head .earned-badges-link { display: none !important; }
+    /* Hide the profile-level pill */
+    .username-row .profile-level { display: none !important }
 
     /* ========================================================================== */
     /* Navigation + Menus                                                         */
