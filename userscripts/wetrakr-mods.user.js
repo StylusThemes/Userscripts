@@ -173,6 +173,10 @@
     /* Reset the episode title font weight */
     .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-weight: unset !important; }
 
+    /* ===== Episode Number Backdrop ===== */
+    /* Fix gradient mask behind episode numbers on posters */
+    .media-item__episode-head, .episode-item__head { background: linear-gradient(155deg, #23272eb3 0%, #20252b80 30%, #2a303726 58%, transparent 80%) !important; mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%) !important; }
+
     /* ========================================================================== */
     /* Detail Pages                                                               */
     /* ========================================================================== */
@@ -194,6 +198,43 @@
     .media-item__sort-badge { background: #6B3041 !important; }
     /* Tag buttons font size */
     .detail-status-badge--genre { font-size: 12px !important; }
+
+    /* ===== Title Stacks: Movies + Shows ===== */
+    /* Title stack layout */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: flex-start !important; height: auto !important; flex: 0 0 auto !important; gap: 8px !important; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > * { flex: 0 0 auto !important; width: auto !important; max-width: 100%; }
+    /* Title stack ordering */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-meta-line { order: 1; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-status-line:not(.detail-status-line--above):not(.detail-meta-line) { order: 2; }
+    /* Hide the native season status badge */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--season { display: none !important; }
+    /* Recreate the season complete badge beside the series status */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack:has(.detail-status-badge--season .fa-check) > .detail-status-line--above::after { content: "Season complete"; display: inline-flex; align-items: center; align-self: flex-start; font-size: var(--font-size-2); font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .15); color: #fff; line-height: 1.4; margin-left: 6px; }
+    /* Remove the leading metadata separator */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line::before { display: none !important; }
+    /* Metadata text color */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line .detail-status-badge:not(a) { color: #fff !important; opacity: 1 !important; }
+    /* Genre badges */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre { display: inline-flex; align-items: center; font-size: var(--font-size-2); font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .10); color: #fff; line-height: 1.4; text-decoration: none !important; transition: background 0.15s ease; margin-inline-start: 0 !important; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre:hover { background: rgba(255, 255, 255, .25); color: #fff; }
+
+    /* ===== Title Stacks: Seasons + Episodes ===== */
+    /* Remove metadata badge styling */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) .detail-grid__info .detail-info .title-stack .detail-meta-row .detail-status-badge { background: none !important; padding: 0 !important; }
+    /* Metadata separators */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) .detail-grid__info .detail-info .title-stack .detail-meta-row .detail-status-badge + .detail-status-badge::before { content: "∙"; margin: 0 10px 0 4px; font-weight: bold; }
+
+    /* ===== Title Stacks: Episodes Only ===== */
+    /* Increase title font size to match parent pages */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) h1.we-heading-1.we-heading-2 { font-size: var(--font-size-6) !important; }
+    /* Episode screenshot position */
+    .detail-grid--episode .detail-grid__poster.episode-poster { top: 0 !important; }
+
+    /* === Director/Creator Formatting === */
+    /* Bold "Directed by" text node and "see more" toggle */
+    .detail-grid__info .detail-overview-block .detail-directed-by { font-weight: 700 !important; }
+    /* Reset director links and punctuation spans to normal */
+    .detail-grid__info .detail-overview-block .detail-directed-by a.we-link-body, .detail-grid__info .detail-overview-block .detail-directed-by > span { font-weight: 400 !important; }
 
     /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
