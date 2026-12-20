@@ -324,6 +324,7 @@
 
     /* ===== Remaining Sidebar Blocks ===== */
     /* Give the remaining sidebar data blocks the same card shell as the info and popularity panels */
+    /* The top accent rail is painted as a background layer instead of a pseudo-element because several of these roots are flex or grid containers */
     [data-block="air_time"] .air-time,
     [data-block="credit_scenes"] .cs,
     [data-block="anime_vote"] .av,
@@ -335,9 +336,11 @@
 
     /* ===== Air Time ===== */
     [data-block="air_time"] .air-time { gap: 0 !important; }
+    /* Header pairs the tracked micro label with a small bordered date chip */
     [data-block="air_time"] .air-time__head { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 12px 14px 0 !important; }
     [data-block="air_time"] .air-time__label { flex: none !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="air_time"] .air-time__when { flex: 0 1 auto !important; min-width: 0 !important; padding: 2px 6px !important; font-size: 9.5px !important; font-weight: 600 !important; line-height: 1.3 !important; letter-spacing: .02em !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .04) !important; border: 1px solid rgba(var(--wt-ink-rgb), .1) !important; }
+    /* Local time anchors the left column while the broadcaster time sits in a divided source column */
     [data-block="air_time"] .air-time__current { align-items: flex-end !important; gap: 12px !important; padding: 9px 14px 10px !important; }
     [data-block="air_time"] .air-time__big { font-size: 27px !important; font-weight: 800 !important; line-height: 1.05 !important; letter-spacing: -.02em !important; }
     [data-block="air_time"] .air-time__tz { margin-top: 3px !important; font-size: 10.5px !important; line-height: 1.3 !important; color: var(--wt-text-muted) !important; }
@@ -346,11 +349,13 @@
     [data-block="air_time"] .air-time__src-time { font-size: 17px !important; font-weight: 700 !important; line-height: 1.15 !important; color: var(--wt-text-primary) !important; }
     [data-block="air_time"] .air-time__src-meta { font-size: 10px !important; line-height: 1.3 !important; color: var(--wt-text-muted) !important; }
     [data-block="air_time"] .air-time__ampm { font-size: .55em !important; font-weight: 700 !important; color: var(--wt-text-muted) !important; }
+    /* Personal vote row, help text, and the expand toggle share the card's inner padding */
     [data-block="air_time"] .air-time__mine-row { padding: 0 14px 8px !important; }
     [data-block="air_time"] .air-time__help-row { align-items: center !important; gap: 8px !important; padding: 0 14px 11px !important; }
     [data-block="air_time"] .air-time__help { font-size: 10.5px !important; line-height: 1.4 !important; color: var(--wt-text-muted) !important; }
     [data-block="air_time"] .air-time__toggle { flex: none !important; width: 24px !important; height: 24px !important; font-size: 10px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="air_time"] .air-time__toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* The expanded option list matches the neutral footer buttons; the user's own option keeps the site color */
     [data-block="air_time"] .air-time__options { gap: 5px !important; padding: 0 10px 10px !important; }
     [data-block="air_time"] .air-time__option { padding: 8px 10px !important; font-size: 11.5px !important; }
     [data-block="air_time"] .air-time__option:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; }
@@ -358,19 +363,23 @@
 
     /* ===== Anime Vote ===== */
     [data-block="anime_vote"] .av { gap: 0 !important; }
+    /* Header mirrors the other sidebar cards with a micro label and square info button */
     [data-block="anime_vote"] .av__head { gap: 6px !important; padding: 10px 14px 0 !important; }
     [data-block="anime_vote"] .av__label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="anime_vote"] .av__info { width: 22px !important; height: 22px !important; font-size: 11px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="anime_vote"] .av__info:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Neutral surfaces skip the active button so the site's green/red selected state stays intact */
     [data-block="anime_vote"] .av__btns { gap: 5px !important; padding: 8px 12px 12px !important; }
     [data-block="anime_vote"] .av__btn { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; }
     [data-block="anime_vote"] .av__btn:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .045) !important; border-color: rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="anime_vote"] .av__btn:hover:not(:disabled):not(.is-mine) { background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Closed result and hint sit inside the card with tighter padding and square corners */
     [data-block="anime_vote"] .av__closed { margin: 8px 12px 12px !important; padding: 8px 10px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
     [data-block="anime_vote"] .av__closed-badge { width: 22px !important; height: 22px !important; border-radius: 0 !important; }
     [data-block="anime_vote"] .av__hint { padding: 0 12px 10px !important; font-size: 10.5px !important; line-height: 1.4 !important; }
 
     /* ===== Keywords ===== */
+    /* Keywords wrap in a chip cloud that shares the square chip styling of the info block */
     [data-block="tags"] .detail-tags { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; padding: 12px 12px 11px !important; }
     [data-block="tags"] .detail-tag,
     [data-block="external_links"] .detail-tag { padding: 4px 8px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.3 !important; color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; text-decoration: none !important; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
@@ -378,6 +387,7 @@
     [data-block="external_links"] .detail-tag:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
 
     /* ===== External Links ===== */
+    /* Two-column grid of link tiles replaces the loose pill cloud, each with a small outbound arrow */
     [data-block="external_links"] .detail-tags { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 12px 12px 11px !important; }
     [data-block="external_links"] .detail-tag { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; padding: 6px 8px 6px 9px !important; text-align: start !important; white-space: nowrap !important; overflow: hidden !important; }
     [data-block="external_links"] .detail-tag::after { content: "↗"; flex-shrink: 0; font-size: 9px; line-height: 1; opacity: .55; }
@@ -385,23 +395,28 @@
 
     /* ===== ID Editor ===== */
     [data-block="id_editor"] .id-editor { gap: 0 !important; }
+    /* Accent icon tile matches the popularity header, with a micro label beside it */
     [data-block="id_editor"] .id-editor__head { gap: 7px !important; padding: 10px 14px 0 !important; }
     [data-block="id_editor"] .id-editor__title { display: flex !important; align-items: center !important; gap: 7px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="id_editor"] .id-editor__title i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; margin-inline-end: 0 !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="id_editor"] .id-editor__hint { margin: 0 !important; padding: 7px 14px 10px !important; font-size: 11px !important; line-height: 1.45 !important; color: var(--wt-text-muted) !important; }
+    /* Edit action reads as a subdued footer button rather than a full gray slab */
     [data-block="id_editor"] .id-editor__btn { width: auto !important; margin: 0 10px 10px !important; padding: 7px 10px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; text-align: center !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="id_editor"] .id-editor__btn:hover:not(:disabled) { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
 
     /* ===== Data Source ===== */
+    /* The outer box is the card, so the nested metadata list drops its own surface and the actions become a footer */
     [data-block="datasource"] .refresh-data-box { display: flex !important; flex-direction: column !important; gap: 0 !important; }
     [data-block="datasource"] .refresh-data-box__card { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 9px 14px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row:last-child { border-bottom: 0 !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__value { margin: 0 !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.35 !important; color: var(--wt-text-primary) !important; text-align: end !important; white-space: normal !important; }
+    /* Source link uses the same subtle underline treatment as production links */
     [data-block="datasource"] .refresh-data-box__source-link { display: inline-flex !important; align-items: center !important; gap: 5px !important; color: var(--wt-text-primary) !important; font-weight: 600 !important; text-decoration: underline !important; text-decoration-color: rgba(var(--wt-ink-rgb), .22) !important; text-underline-offset: 2px !important; transition: color 0.15s ease, text-decoration-color 0.15s ease !important; }
     [data-block="datasource"] .refresh-data-box__source-link i { font-size: 9px !important; opacity: .7 !important; }
     [data-block="datasource"] .refresh-data-box__source-link:hover { color: var(--wt-text-accent) !important; text-decoration-color: currentColor !important; }
+    /* Action buttons split the footer evenly so they stay one compact row */
     [data-block="datasource"] .refresh-data-box__actions { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; padding: 10px !important; border-top: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
     [data-block="datasource"] .refresh-data-box__action { flex: 1 1 0 !important; min-width: 0 !important; justify-content: center !important; gap: 6px !important; padding: 7px 8px !important; font-size: 11px !important; font-weight: 600 !important; line-height: 1.2 !important; text-align: center !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
     [data-block="datasource"] .refresh-data-box__action i { width: auto !important; font-size: 11px !important; color: var(--wt-text-muted) !important; transition: color 0.15s ease; }
@@ -411,25 +426,31 @@
     [data-block="datasource"] .refresh-data-box__hint { margin: 0 !important; padding: 0 12px 10px !important; font-size: 10.5px !important; line-height: 1.4 !important; }
 
     /* ===== Release Dates ===== */
+    /* Header and icon tile mirror the other card headers */
     [data-block="releases"] .release-dates-box__label { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; padding: 12px 14px 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="releases"] .release-dates-box__label i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; opacity: 1 !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    /* Rows stay compact with the date aligned to the end of each row */
     [data-block="releases"] .release-dates-box__list { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 8px 14px 9px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__row:last-child { border-bottom: 0 !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__value { margin: 0 !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.35 !important; color: var(--wt-text-primary) !important; text-align: end !important; white-space: normal !important; }
+    /* Country flags match the info block's flag sizing inside each date */
     [data-block="releases"] .meta-release-date { display: inline-flex !important; align-items: center !important; gap: 5px !important; white-space: nowrap !important; }
     [data-block="releases"] .meta-flag { width: 16px !important; height: 12px !important; object-fit: cover !important; vertical-align: middle !important; box-shadow: 0 0 0 1px rgba(var(--wt-ink-rgb), .16) !important; }
 
     /* ===== Credit Scenes ===== */
     [data-block="credit_scenes"] .cs { gap: 0 !important; }
+    /* Header uses the same tracked micro label and square toggle as the air time card */
     [data-block="credit_scenes"] .cs__head { align-items: center !important; gap: 8px !important; padding: 12px 14px 0 !important; }
     [data-block="credit_scenes"] .cs__label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="credit_scenes"] .cs__count { font-size: 10px !important; color: var(--wt-text-muted) !important; }
     [data-block="credit_scenes"] .cs__toggle { flex: none !important; width: 24px !important; height: 24px !important; font-size: 10px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="credit_scenes"] .cs__toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Compact summary keeps the verdict and During/After chips on one short row */
     [data-block="credit_scenes"] .cs__compact { gap: 6px !important; padding: 8px 12px 12px !important; }
     [data-block="credit_scenes"] .cs__compact-verdict { height: 28px !important; padding: 0 10px !important; gap: 6px !important; font-size: 11px !important; font-weight: 700 !important; }
+    /* Unknown state uses a neutral bordered surface instead of the solid verdict color */
     [data-block="credit_scenes"] .cs--unknown .cs__compact-verdict { font-size: 11px !important; font-weight: 600 !important; color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="credit_scenes"] .cs__compact-answer { gap: 5px !important; }
     [data-block="credit_scenes"] .cs__compact-answer i { font-size: 9px !important; }
@@ -437,12 +458,14 @@
     [data-block="credit_scenes"] .cs__compact-parts { gap: 5px !important; }
     [data-block="credit_scenes"] .cs__compact-part { height: 28px !important; padding: 0 8px !important; gap: 4px !important; font-size: 10.5px !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; }
     [data-block="credit_scenes"] .cs__compact-part i { font-size: 8px !important; }
+    /* Expanded view: verdict, voting buttons, and hint line up with the compact paddings */
     [data-block="credit_scenes"] .cs__full { gap: 8px !important; padding: 8px 12px 12px !important; }
     [data-block="credit_scenes"] .cs__verdict { gap: 8px !important; padding: 8px 10px !important; border-radius: 0 !important; }
     [data-block="credit_scenes"] .cs__badge { width: 26px !important; height: 26px !important; font-size: 12px !important; border-radius: 0 !important; }
     [data-block="credit_scenes"] .cs__vote { gap: 6px !important; }
     [data-block="credit_scenes"] .cs__vote-label { font-size: 11px !important; line-height: 1.4 !important; }
     [data-block="credit_scenes"] .cs__vote-btns { gap: 5px !important; }
+    /* Neutral surfaces skip the active button so the site's yes/no colors stay intact */
     [data-block="credit_scenes"] .cs__btn { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; }
     [data-block="credit_scenes"] .cs__btn:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .045) !important; border-color: rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="credit_scenes"] .cs__btn:hover:not(:disabled):not(.is-mine) { background: rgba(var(--wt-ink-rgb), .12) !important; }
