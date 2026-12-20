@@ -196,6 +196,8 @@
     .overview-toggle .see-toggle::after { content: "➜"; }
     /* Remove the double gap on the sidebar when there is hidden sidebar items */
     .head-actions__projected:not(:has(> :not(.is-layout-hidden))) { display: none !important; }
+    /* Hide an empty anime vote block so it does not leave a double gap between neighboring sidebar cards */
+    [data-block="anime_vote"]:not(:has(anime-vote-box *)) { display: none !important; }
     /* Actor Credit Bar */
     .media-item__sort-badge { background: #6B3041 !important; }
     /* Tag buttons font size */
