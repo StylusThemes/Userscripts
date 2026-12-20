@@ -163,14 +163,11 @@
     /* ========================================================================== */
 
     /* ===== Square Everything ===== */
-    * { border-radius: 0 !important; }
+    *, *::before, *::after { border-radius: 0 !important; }
 
     /* ===== Progress Ring ===== */
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
     svg.ring, .acct-hero__ring, .list-owner-ring { display: none !important; }
-
-    /* ===== Actor Credit Bar ===== */
-    .media-item__sort-badge { background: #6B3041 !important; }
 
     /* ===== Font Weight ===== */
     /* Reset the episode title font weight */
@@ -183,8 +180,6 @@
     /* ===== Shared ===== */
     /* Hide "share" button */
     .title-share { display: none !important; }
-    /* Reduce the gap below the pager */
-    .detail-title-pager { margin-bottom: 20px !important; }
     /* Hide the "still ongoing" hint and its remove-all-watched toggle shown for ongoing shows */
     .watching-details--all-watched { display: none !important; }
     /* Hide fully-watched progress bar (100% fill) since it adds no information */
@@ -195,8 +190,10 @@
     .overview-toggle .see-toggle::after { content: "➜"; }
     /* Remove the double gap on the sidebar when there is hidden sidebar items */
     .head-actions__projected:not(:has(> :not(.is-layout-hidden))) { display: none !important; }
-    /* Add background on tag buttons and change font size */
-    .detail-status-badge--genre { font-size: 12px !important; text-decoration: none !important; background:#ffffff30 !important; padding:3px 10px !important; margin:0 6px 0 0 !important }
+    /* Actor Credit Bar */
+    .media-item__sort-badge { background: #6B3041 !important; }
+    /* Tag buttons font size */
+    .detail-status-badge--genre { font-size: 12px !important; }
 
     /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
@@ -265,6 +262,7 @@
     .episode-item__poster .episode-item__rating-overlay:has(we-rating-badge.is-rate-now),
     .episode-item__poster we-rating-badge.is-rate-now,
     .episode-item__poster .we-rb--rate,
+    .episode-item__date-chip--rate,
     .rating-badge--empty { display: none !important; }
 
     /* ===== Release / Watched Date ===== */
