@@ -169,13 +169,12 @@
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
     svg.ring, .acct-hero__ring, .list-owner-ring { display: none !important; }
 
-    /* ===== Font Size Changes ===== */
-    /* episode title */
-    .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-size: 12px !important; font-weight: unset !important; }
-    /* date and time on media, episode, and mock date chips */
-    .media-item__date-chip, .episode-item__date-chip, .il-mock__date-chip { font-size: 12px !important; }
-    /* watched details */
-    .watched-details__watched-at-text { font-size: 12px !important }
+    /* ===== Actor Credit Bar ===== */
+    .media-item__sort-badge { background: #6B3041 !important; }
+
+    /* ===== Font Weight ===== */
+    /* Reset the episode title font weight */
+    .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-weight: unset !important; }
 
     /* ========================================================================== */
     /* Detail Pages                                                               */
@@ -205,6 +204,8 @@
     .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
 
     /* ==== Side Bar ==== */
+    /* Keep sidebar meta labels in a stable column so long values wrap without shifting alignment */
+    [data-block="info"] .detail-meta-box__row { display: grid !important; grid-template-columns: max-content minmax(0, 1fr) !important; }
     /* Match the sidebar labels and tags to the small metadata text size */
     .popularity-trend-box__label, .detail-meta-box__label, .detail-tags .detail-tag { font-size: 12px !important; }
     /* Keep the current popularity value slightly larger than its label */
@@ -212,8 +213,8 @@
 
     /* ===== Dub Information ===== */
     .detail-meta-box .rs-dub-info { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4); }
-    .detail-meta-box .rs-dub-info .detail-meta-box__label { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; font-size: var(--font-size-0); font-weight: 600; color: #fff; letter-spacing: 0.04em; line-height: 1.4; margin: 0; }
-    .detail-meta-box .rs-dub-info .detail-meta-box__value { font-size: var(--font-size-0); font-weight: 400; color: #96a4af; line-height: 1.4; text-align: right; margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .detail-meta-box .rs-dub-info .detail-meta-box__label { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; font-size: var(--font-size-1); font-weight: 600; color: #fff; letter-spacing: 0.04em; line-height: 1.4; margin: 0; }
+    .detail-meta-box .rs-dub-info .detail-meta-box__value { font-size: var(--font-size-2); font-weight: 400; color: #96a4af; line-height: 1.4; text-align: right; margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 
     /* ========================================================================== */
     /* Reviews                                                                    */
@@ -257,13 +258,14 @@
     .media-item__border-overlay, .episode-item__border-overlay { display: none !important; }
 
     /* ===== Rating Badge ===== */
-    /* Hide "Rate Now" on posters when no rating exists */
+    /* Hide "Rate Now" when no rating exists */
     .media-item__poster .media-item__rating-overlay:has(we-rating-badge.is-rate-now),
     .media-item__poster we-rating-badge.is-rate-now,
     .media-item__poster .we-rb--rate,
     .episode-item__poster .episode-item__rating-overlay:has(we-rating-badge.is-rate-now),
     .episode-item__poster we-rating-badge.is-rate-now,
-    .episode-item__poster .we-rb--rate { display: none !important; }
+    .episode-item__poster .we-rb--rate,
+    .rating-badge--empty { display: none !important; }
 
     /* ===== Release / Watched Date ===== */
     /* Keep the eye icon, date, and time on one line to prevent wrapping and misalignment on narrow cards */
@@ -802,10 +804,15 @@
     // A toggle is clicked at most once. Re-clicking before the site finishes re-rendering would collapse it again
     clicked: new WeakSet(),
 
+    // Detail overviews label the toggle "Read more"/"Show less"; older markup uses "See more"/"See less"
     TOGGLE_GROUPS: Object.freeze([
-      { selector: SELECTORS.overviewToggles, expand: 'see more', collapse: 'see less' },
-      { selector: SELECTORS.episodeToggles, expand: 'read more', collapse: 'show less' }
+      { selector: SELECTORS.overviewToggles, expand: ['see more', 'read more'], collapse: ['see less', 'show less'] },
+      { selector: SELECTORS.episodeToggles, expand: ['read more'], collapse: ['show less'] }
     ]),
+
+    hasLabel(label, prefixes) {
+      return prefixes.some(prefix => label.startsWith(prefix));
+    },
 
     isExcluded() {
       return location.pathname.startsWith('/people');
@@ -839,12 +846,12 @@
         for (const toggle of $$(selector)) {
           const label = toggle.textContent.trim().toLowerCase();
 
-          if (label.startsWith(expand)) {
+          if (this.hasLabel(label, expand)) {
             if (this.clicked.has(toggle)) continue;
             this.clicked.add(toggle);
             toggle.click();
             expanded++;
-          } else if (!label.startsWith(collapse)) {
+          } else if (!this.hasLabel(label, collapse)) {
             continue;
           }
 
