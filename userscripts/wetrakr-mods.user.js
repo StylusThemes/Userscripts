@@ -184,6 +184,8 @@
     /* ===== Shared ===== */
     /* Hide "share" button */
     .title-share { display: none !important; }
+    /* Add a bit of extra spacing at the top in compact mode, still compact but not claustrophobic */
+    .detail-grid__poster { padding-top: 50px !important; }
     /* Hide the "still ongoing" hint and its remove-all-watched toggle shown for ongoing shows */
     .watching-details--all-watched { display: none !important; }
     /* Hide fully-watched progress bar (100% fill) since it adds no information */
@@ -203,6 +205,9 @@
     /* Title stack layout */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: flex-start !important; height: auto !important; flex: 0 0 auto !important; gap: 8px !important; }
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > * { flex: 0 0 auto !important; width: auto !important; max-width: 100%; }
+    /* Inline title and certification */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 { display: block !important; line-height: 1.2; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 .detail-certification { display: inline-flex !important; vertical-align: middle; margin-inline-start: 8px; }
     /* Title stack ordering */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-meta-line { order: 1; }
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-status-line:not(.detail-status-line--above):not(.detail-meta-line) { order: 2; }
