@@ -48,8 +48,9 @@
     outro: 'If you feel that your artwork has been used improperly, please report the poster.'
   };
 
-  // Used to verify the insert worked; derived from the intro so edits above can't break it.
-  const MARKER_TEXT = ATTRIBUTION.intro.replace(LINK_PATTERN(), '$1');
+  // Verify every line landed; a pre-existing intro must not pass for a complete fill.
+  const MARKER_LINES = [ATTRIBUTION.intro, ...ATTRIBUTION.items, ATTRIBUTION.outro]
+    .map(line => line.replace(LINK_PATTERN(), '$1'));
 
   const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -115,8 +116,12 @@
   }
 
   function containsAttribution(element) {
-    const content = element instanceof HTMLTextAreaElement ? element.value : element.textContent;
-    return (content || '').includes(MARKER_TEXT);
+    if (element instanceof HTMLTextAreaElement) {
+      return element.value.includes(ATTRIBUTION_MARKDOWN);
+    }
+
+    const content = element.textContent || '';
+    return MARKER_LINES.every(line => content.includes(line));
   }
 
   function pasteHtml(element) {

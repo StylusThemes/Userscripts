@@ -222,7 +222,7 @@
     /* Metadata text color */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line .detail-status-badge:not(a) { color: #fff !important; opacity: 1 !important; }
     /* Genre badges */
-    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre { display: inline-flex; align-items: center; font-size: var(--font-size-2); font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .10); color: #fff; line-height: 1.4; text-decoration: none !important; transition: background 0.15s ease; margin-inline-start: 0 !important; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre { display: inline-flex; align-items: center; font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .10); color: #fff; line-height: 1.4; text-decoration: none !important; transition: background 0.15s ease; margin-inline-start: 0 !important; }
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre:hover { background: rgba(255, 255, 255, .25); color: #fff; }
 
     /* ===== Title Stacks: Seasons + Episodes ===== */
@@ -247,12 +247,6 @@
     /* Tracking title links back to the detail page */
     .rs-tracking-title-link { text-decoration: none !important; color: inherit !important; cursor: pointer; }
     .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
-
-    /* ==== Side Bar ==== */
-    /* Match the sidebar labels and tags to the small metadata text size */
-    .popularity-trend-box__label, .detail-meta-box__label, .detail-tags .detail-tag { font-size: 12px !important; }
-    /* Keep the current popularity value slightly larger than its label */
-    .popularity-trend__current { font-size: 14px !important; }
 
     /* ===== Popularity Block ===== */
     /* Match the sidebar card treatment used by the info block */
@@ -334,7 +328,15 @@
     [data-block="datasource"] .refresh-data-box,
     [data-block="releases"] .release-dates-box,
     [data-block="tags"] .detail-tags,
-    [data-block="external_links"] .detail-tags { padding: 0 !important; overflow: hidden !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+    [data-block="external_links"] .detail-tags { overflow: hidden !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+
+    /* Blocks whose root is the card itself keep zero inner padding; tags and external links set their own */
+    [data-block="air_time"] .air-time,
+    [data-block="credit_scenes"] .cs,
+    [data-block="anime_vote"] .av,
+    [data-block="id_editor"] .id-editor,
+    [data-block="datasource"] .refresh-data-box,
+    [data-block="releases"] .release-dates-box { padding: 0 !important; }
 
     /* ===== Air Time ===== */
     [data-block="air_time"] .air-time { gap: 0 !important; }
@@ -376,8 +378,8 @@
     [data-block="anime_vote"] .av__btn:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .045) !important; border-color: rgba(var(--wt-ink-rgb), .09) !important; }
     [data-block="anime_vote"] .av__btn:hover:not(:disabled):not(.is-mine) { background: rgba(var(--wt-ink-rgb), .12) !important; }
     /* Closed result and hint sit inside the card with tighter padding and square corners */
-    [data-block="anime_vote"] .av__closed { margin: 8px 12px 12px !important; padding: 8px 10px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
-    [data-block="anime_vote"] .av__closed-badge { width: 22px !important; height: 22px !important; border-radius: 0 !important; }
+    [data-block="anime_vote"] .av__closed { margin: 8px 12px 12px !important; padding: 8px 10px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="anime_vote"] .av__closed-badge { width: 22px !important; height: 22px !important; }
     [data-block="anime_vote"] .av__hint { padding: 0 12px 10px !important; font-size: 10.5px !important; line-height: 1.4 !important; }
 
     /* ===== Keywords ===== */
@@ -409,7 +411,7 @@
     /* ===== Data Source ===== */
     /* The outer box is the card, so the nested metadata list drops its own surface and the actions become a footer */
     [data-block="datasource"] .refresh-data-box { display: flex !important; flex-direction: column !important; gap: 0 !important; }
-    [data-block="datasource"] .refresh-data-box__card { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; }
+    [data-block="datasource"] .refresh-data-box__card { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 9px 14px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row:last-child { border-bottom: 0 !important; }
     [data-block="datasource"] .refresh-data-box__card .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
@@ -432,7 +434,7 @@
     [data-block="releases"] .release-dates-box__label { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; padding: 12px 14px 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
     [data-block="releases"] .release-dates-box__label i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; opacity: 1 !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
     /* Rows stay compact with the date aligned to the end of each row */
-    [data-block="releases"] .release-dates-box__list { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+    [data-block="releases"] .release-dates-box__list { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 8px 14px 9px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__row:last-child { border-bottom: 0 !important; }
     [data-block="releases"] .release-dates-box__list .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
@@ -462,8 +464,8 @@
     [data-block="credit_scenes"] .cs__compact-part i { font-size: 8px !important; }
     /* Expanded view: verdict, voting buttons, and hint line up with the compact paddings */
     [data-block="credit_scenes"] .cs__full { gap: 8px !important; padding: 8px 12px 12px !important; }
-    [data-block="credit_scenes"] .cs__verdict { gap: 8px !important; padding: 8px 10px !important; border-radius: 0 !important; }
-    [data-block="credit_scenes"] .cs__badge { width: 26px !important; height: 26px !important; font-size: 12px !important; border-radius: 0 !important; }
+    [data-block="credit_scenes"] .cs__verdict { gap: 8px !important; padding: 8px 10px !important; }
+    [data-block="credit_scenes"] .cs__badge { width: 26px !important; height: 26px !important; font-size: 12px !important; }
     [data-block="credit_scenes"] .cs__vote { gap: 6px !important; }
     [data-block="credit_scenes"] .cs__vote-label { font-size: 11px !important; line-height: 1.4 !important; }
     [data-block="credit_scenes"] .cs__vote-btns { gap: 5px !important; }
@@ -1047,12 +1049,11 @@
         const card = button.closest('we-comment-card');
         if (!card || card.dataset.rsReviewExpanded) continue;
 
-        card.dataset.rsReviewExpanded = 'true';
-
         const text = $(SELECTORS.reviewText, card)?.textContent.trimEnd() ?? '';
         if (!this.TRUNCATED.test(text) || this.LESS.test(button.textContent)) continue;
 
         button.click();
+        card.dataset.rsReviewExpanded = 'true';
         expanded++;
       }
 
@@ -1327,7 +1328,7 @@
         DubView.clear();
         logger.debug('Dub lookup failed', { identity, ids, error: errorMessage(error) });
       } finally {
-        if (this.active === signature) this.active = null;
+        if (generation === this.generation && this.active === signature) this.active = null;
       }
     }
   };
@@ -1749,9 +1750,26 @@
 
     // All interaction is delegated from the overlay, so nothing has to be rebound when controls change
     bind(overlay) {
+      let downTarget = null;
+      let upTarget = null;
+
+      overlay.addEventListener('mousedown', event => {
+        downTarget = event.target;
+        upTarget = null;
+      });
+
+      overlay.addEventListener('mouseup', event => {
+        upTarget = event.target;
+      });
+
       overlay.addEventListener('click', event => {
         const target = event.target;
-        if (target === overlay || target.closest('.rs-settings-close')) return this.cancel();
+        const pressedOverlay = target === overlay && downTarget === overlay && upTarget === overlay;
+        downTarget = null;
+        upTarget = null;
+
+        // A drag that starts inside the modal can release on the backdrop; only a press that both lands on the overlay dismisses it
+        if (pressedOverlay || target.closest('.rs-settings-close')) return this.cancel();
 
         const tab = target.closest('.rs-settings-tab');
         if (tab) return this.switchPanel(tab.dataset.tab);
