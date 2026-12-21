@@ -1255,24 +1255,49 @@
       const { dubLanguage: language, dubConfidence: confidence } = App.config;
       const signature = PageContext.signature(identity, ids, language, confidence);
 
-      if (this.results.has(signature)) {
-        DubView.render(this.results.get(signature));
-        return;
-      }
+      if (this.renderCached(signature)) return;
+      if (!this.canLookup(signature)) return;
 
-      if (this.active === signature || this.unresolved.has(signature)) return;
-      if (Date.now() < (this.failures.get(signature) ?? 0)) return;
+      await this.lookup({
+        identity,
+        ids,
+        language,
+        confidence,
+        signature,
+        generation: this.generation
+      });
+    },
 
-      const generation = this.generation;
-      const isCurrent = () => generation === this.generation &&
+    renderCached(signature) {
+      if (!this.results.has(signature)) return false;
+      DubView.render(this.results.get(signature));
+      return true;
+    },
+
+    canLookup(signature) {
+      if (this.active === signature || this.unresolved.has(signature)) return false;
+      return Date.now() >= (this.failures.get(signature) ?? 0);
+    },
+
+    isCurrent(identity, signature, generation) {
+      return generation === this.generation &&
         this.active === signature &&
         PageContext.identity()?.key === identity.key;
+    },
 
+    recordResult(signature, dubbed, language) {
+      const label = dubbed ? Providers.mydublist.formatDubLabel(language) : null;
+      this.remember(signature, label);
+      this.failures.delete(signature);
+      DubView.render(label);
+    },
+
+    async lookup({ identity, ids, language, confidence, signature, generation }) {
       this.active = signature;
 
       try {
         const resolved = await AnimeIdResolver.resolve(identity, ids);
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
         if (!resolved?.mal) {
           this.unresolved.add(signature);
@@ -1282,12 +1307,9 @@
         }
 
         const dubbed = await Providers.mydublist.isDubbed(resolved.mal, { language, confidence });
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
-        const label = dubbed ? Providers.mydublist.formatDubLabel(language) : null;
-        this.remember(signature, label);
-        this.failures.delete(signature);
-        DubView.render(label);
+        this.recordResult(signature, dubbed, language);
 
         logger.debug('MyDubList dub result', {
           identity,
@@ -1299,7 +1321,7 @@
           dubbed
         });
       } catch (error) {
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
         this.failures.set(signature, Date.now() + FAILURE_COOLDOWN);
         DubView.clear();
