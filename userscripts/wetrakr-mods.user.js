@@ -1131,6 +1131,8 @@
         const link = document.createElement('a');
         link.className = 'rs-tracking-title-link';
         link.href = target;
+        // The site's own click handler on the title span returns false when its logo toggle is unavailable, which makes Angular call preventDefault(); stop the click in capture so the link still navigates
+        link.addEventListener('click', event => event.stopPropagation(), true);
         title.before(link);
         link.appendChild(title);
       }
