@@ -48,11 +48,15 @@
     reviewText: '.comment-card__text',
     overviewBlocks: '.overview-toggle.clickable',
     overviewToggles: '.overview-toggle .see-toggle',
-    episodeToggles: '.episode-item__overview .item-more'
+    episodeToggles: '.episode-item__overview .item-more',
+    sidebarActions: '.detail-grid__actions',
+    actionLinkButtons: '.action-link-buttons',
+    watchlistActions: '.watchlist-actions',
+    trackingGrid: '.tracking-grid'
   });
 
   // Elements the script itself creates or manages. Mutations that only touch these never need a new pass
-  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-tracking-title-link';
+  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-tracking-title-link, .rs-specials-mirror';
   const OWN_STYLE_ID = 'rs-profile-menu-visibility';
 
   const DUB_LANGUAGES = MyDubList.LANGUAGES;
@@ -477,6 +481,117 @@
     [data-block="credit_scenes"] .cs__btn small { font-size: 10px !important; }
     [data-block="credit_scenes"] .cs__hint { font-size: 10.5px !important; line-height: 1.4 !important; }
     [data-block="credit_scenes"] .cs__hint i { font-size: 9px !important; }
+
+    /* ===== Rating Breakdown ===== */
+    /* Card shell matches the sidebar data blocks; the rail is a background layer because the card is a grid */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar { padding: 11px 14px 12px !important; column-gap: 12px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+    /* Both toggles sit in the top padding corner and share the small square button style */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__toggle--sidebar { top: 10px !important; inset-inline-end: 10px !important; width: 22px !important; height: 22px !important; font-size: 9px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__settings.rating-breakdown__toggle--sidebar { top: 10px !important; inset-inline-end: 36px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__toggle--sidebar:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Empty message leaves room for the toggle pair and uses the small metadata size */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--no-community { padding-top: 11px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__empty { margin-top: 0 !important; padding-inline-end: 56px !important; font-size: 11px !important; line-height: 1.45 !important; color: var(--wt-text-muted) !important; white-space: normal !important; }
+    /* Expanded state: micro label, smaller stars, and a quiet reactions button */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__hint { align-items: center !important; height: auto !important; margin-top: 8px !important; gap: 6px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__hint-label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__stars { gap: 1px !important; margin-top: 6px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__star { font-size: 20px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__reactions { gap: 6px !important; margin-top: 9px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions { width: 100% !important; gap: 6px !important; padding: 7px 10px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions-icon { width: 16px !important; height: 14px !important; font-size: 13px !important; }
+    /* Community figures keep a clear hierarchy when ratings are available */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar .rating-breakdown__average { font-size: 26px !important; letter-spacing: -.02em !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar .rating-breakdown__votes { font-size: 10.5px !important; color: var(--wt-text-muted) !important; }
+
+    /* ===== Sidebar Actions ===== */
+    /* Tracking, streaming, and action tiles share the same card shell as the data blocks */
+    .detail-grid__actions .watchlist-actions,
+    .detail-grid__actions .networks--sidebar,
+    .detail-grid__actions .action-link-buttons { border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+    .detail-grid__actions .watchlist-actions { gap: 9px !important; padding: 12px !important; }
+    /* Community tracking bars keep their proportions but use the neutral card surface */
+    .detail-grid__actions .tracking-bars { height: 42px !important; gap: 5px !important; }
+    .detail-grid__actions .tracking-bar-track { height: 42px !important; }
+    .detail-grid__actions .tracking-bar-fill { background: rgba(var(--wt-ink-rgb), .12) !important; border-radius: 0 !important; }
+    .detail-grid__actions .tracking-bar-fill.is-max { background: rgba(255, 231, 41, .35) !important; }
+    :root[data-theme="light"] .detail-grid__actions .tracking-bar-fill.is-max { background: rgba(255, 231, 41, .65) !important; }
+    .detail-grid__actions .tracking-bar-count { font-size: 12px !important; font-weight: 700 !important; color: var(--wt-text-muted) !important; }
+    .detail-grid__actions .tracking-bar-fill.is-max .tracking-bar-count { color: #ffd729 !important; }
+    :root[data-theme="light"] .detail-grid__actions .tracking-bar-fill.is-max .tracking-bar-count { color: var(--wt-text-highlight) !important; }
+    /* Status buttons become compact square tiles; pressed states keep the site's yellow fill */
+    .detail-grid__actions .tracking-grid { gap: 5px !important; }
+    .detail-grid__actions .tracking-btn { min-height: 50px !important; gap: 6px !important; padding: 6px 2px !important; border-radius: 0 !important; }
+    .detail-grid__actions .tracking-btn:not(.active):not(.is-playing-active) { background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .tracking-btn:not(.active):not(.is-playing-active):hover { background: rgba(var(--wt-ink-rgb), .12) !important; }
+    .detail-grid__actions .tracking-btn i { font-size: 14px !important; }
+    .detail-grid__actions .tracking-btn .tracking-btn-label { font-size: 7.5px !important; letter-spacing: .04em !important; }
+    /* Progress strip is shorter and uses tighter interior padding */
+    .detail-grid__actions .watching-progress.open { height: 50px !important; }
+    .detail-grid__actions .watching-progress__content { padding: 0 11px !important; }
+    .detail-grid__actions .watching-progress__pct { font-size: 16px !important; }
+    .detail-grid__actions .watching-progress__elapsed,
+    .detail-grid__actions .watching-progress__remaining { font-size: 10px !important; }
+    .detail-grid__actions .watching-progress__left-label { margin-top: 4px !important; font-size: 9px !important; letter-spacing: .1em !important; }
+    /* Compact the watched strip enough that the date never truncates, while keeping the date at full size */
+    .detail-grid__actions .watched-details__header { --header-gap: 5px !important; --lead-w: 10px !important; gap: 5px !important; min-height: 24px !important; padding: 0 8px !important; }
+    .detail-grid__actions .watched-details__watched-at { overflow: visible !important; }
+    .detail-grid__actions .watched-details__watched-at-text { flex: 0 0 auto !important; min-width: auto !important; overflow: visible !important; text-overflow: clip !important; }
+    .detail-grid__actions .watched-details__watched-at-time { font-size: 11px !important; }
+    .detail-grid__actions .watched-details__sep { font-size: 10px !important; }
+    .detail-grid__actions .watched-details__plays { gap: 4px !important; font-size: 11px !important; }
+    .detail-grid__actions .watched-details__plays i { font-size: 10px !important; }
+    .detail-grid__actions .watched-details__history-toggle { width: 24px !important; height: 24px !important; font-size: 9px !important; border-radius: 0 !important; }
+    /* Tracking history reads as a quiet footer button instead of a purple slab */
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn { height: 32px !important; padding: 0 9px !important; gap: 5px !important; font-size: 10px !important; letter-spacing: .1em !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn i { font-size: 11px !important; }
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* The real specials toggle stays hidden in the action list while its visible mirror lives in the tracking card */
+    .detail-grid__actions .action-link-buttons .rs-specials-source { display: none !important; }
+    /* Hide the action tile card when the specials button was its only visible entry */
+    .detail-grid__actions .action-link-buttons.rs-action-links-empty,
+    .detail-grid__actions .action-link-buttons:not(:has(> .action-link-button:not(.rs-specials-source))) { display: none !important; }
+    .detail-grid__actions .watchlist-actions .rs-specials-mirror { width: 100% !important; justify-content: flex-start !important; }
+    /* "Where to watch" uses the same header rhythm as the other sidebar cards */
+    .detail-grid__actions .networks--sidebar { padding: 12px 14px 13px !important; }
+    .detail-grid__actions .networks--sidebar .networks-header { align-items: center !important; gap: 7px !important; margin-bottom: 8px !important; }
+    .detail-grid__actions .networks--sidebar .networks-box-label { margin-inline-end: auto !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    .detail-grid__actions .networks--sidebar .networks-toggle { width: 22px !important; height: 22px !important; margin-inline-start: 0 !important; font-size: 9px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .networks-toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Streaming logos and the expand tile shrink slightly so the row fits the card padding */
+    .detail-grid__actions .networks--sidebar .networks-compact { gap: 6px !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logos { gap: 5px !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logo { width: 34px !important; height: 34px !important; border-radius: 0 !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; background: rgba(var(--wt-ink-rgb), .045) !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logo img { border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__more-tile { width: 34px !important; height: 34px !important; font-size: 12px !important; border-radius: 0 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__more:hover .networks-compact__more-tile { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Expanded provider grid becomes four compact columns instead of a 3-per-row wrap that left a large gap */
+    .detail-grid__actions .networks--sidebar .providers-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important; align-items: start !important; gap: 8px 6px !important; margin-bottom: 10px !important; }
+    .detail-grid__actions .networks--sidebar .provider-item { width: 56px !important; min-width: 0 !important; justify-self: center !important; gap: 4px !important; }
+    .detail-grid__actions .networks--sidebar .provider-logo-wrap { width: 56px !important; height: 56px !important; border-radius: 0 !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; background: rgba(var(--wt-ink-rgb), .045) !important; }
+    .detail-grid__actions .networks--sidebar .provider-logo { border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .provider-badges { gap: 3px !important; }
+    .detail-grid__actions .networks--sidebar .provider-badge { padding: 2px 4px !important; font-size: 8.5px !important; letter-spacing: .05em !important; border-radius: 0 !important; }
+    /* The show-less control matches the provider tile size and reads as a quiet square button */
+    .detail-grid__actions .networks--sidebar .provider-toggle__circle { width: 56px !important; height: 56px !important; font-size: 14px !important; border-radius: 0 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .networks--sidebar .provider-toggle__label { margin-top: 0 !important; font-size: 9.5px !important; font-weight: 600 !important; color: var(--wt-text-muted) !important; }
+    .detail-grid__actions .networks--sidebar .provider-toggle:hover .provider-toggle__circle { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Footer stays one line with a subtle separator above the country selector and attribution */
+    .detail-grid__actions .networks--sidebar .providers-footer { align-items: center !important; gap: 8px !important; margin-top: 0 !important; padding-top: 9px !important; border-top: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
+    .detail-grid__actions .networks--sidebar .providers-footer__left { flex: 1 1 auto !important; min-width: 0 !important; gap: 8px !important; }
+    .detail-grid__actions .networks--sidebar .provider-country-trigger { gap: 5px !important; font-size: 11px !important; color: var(--wt-text-secondary) !important; }
+    .detail-grid__actions .networks--sidebar .provider-country-flag { width: 16px !important; height: 12px !important; border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .justwatch-attribution { margin-inline-start: auto !important; opacity: .55 !important; }
+    /* Action links become a compact two-column tile grid; filled actions keep the site gradient */
+    .detail-grid__actions .action-link-buttons { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 12px 12px 11px !important; margin-top: 0 !important; }
+    .detail-grid__actions .action-link-button { min-width: 0 !important; gap: 7px !important; padding: 7px 9px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.25 !important; text-align: start !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+    .detail-grid__actions .action-link-button i { width: 14px !important; font-size: 11px !important; color: var(--wt-text-muted) !important; transition: color 0.15s ease; }
+    .detail-grid__actions .action-link-button span { flex: 1 1 auto !important; min-width: 0 !important; line-height: 1.25 !important; }
+    .detail-grid__actions .action-link-button:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+    .detail-grid__actions .action-link-button:hover i { color: var(--wt-text-primary) !important; }
+    .detail-grid__actions .action-link-button.has-value { color: #fff !important; background: var(--wt-gradient-lit) !important; border-color: transparent !important; }
+    .detail-grid__actions .action-link-button.has-value i { color: #fff !important; opacity: 1 !important; }
 
     /* ========================================================================== */
     /* Reviews                                                                    */
@@ -1156,6 +1271,93 @@
 
       this.lastCss = css;
       if (css || style) this.styleElement().textContent = css;
+    }
+  };
+
+  // Keeps the site's specials toggle working while presenting it inside the tracking card
+  const SpecialsButtonFeature = {
+    MIRROR_CLASS: 'rs-specials-mirror',
+    SOURCE_CLASS: 'rs-specials-source',
+    EMPTY_LIST_CLASS: 'rs-action-links-empty',
+
+    // The seedling icon identifies the specials toggle without relying on its localized label
+    findSource(container) {
+      for (const button of $$(`${SELECTORS.actionLinkButtons} .action-link-button`, container)) {
+        if (button.querySelector('i.fa-seedling')) return button;
+      }
+      return null;
+    },
+
+    createMirror() {
+      const mirror = document.createElement('button');
+      mirror.type = 'button';
+      mirror.className = `action-link-button ${this.MIRROR_CLASS}`;
+
+      const icon = document.createElement('i');
+      icon.className = 'fas fa-seedling';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const label = document.createElement('span');
+      mirror.append(icon, label);
+      mirror.addEventListener('click', () => mirror.source?.click());
+      return mirror;
+    },
+
+    // The action tile card should disappear when the hidden specials button was its only content
+    syncActionList(list) {
+      if (!list) return;
+
+      const hasVisibleButton = [...list.children].some(child =>
+        child.matches('.action-link-button:not(.rs-specials-source)') && getComputedStyle(child).display !== 'none'
+      );
+      list.classList.toggle(this.EMPTY_LIST_CLASS, !hasVisibleButton);
+    },
+
+    // The mirror never moves the Angular node, so the site can still update and destroy it safely
+    sync(mirror, source, watchlist) {
+      mirror.source = source;
+
+      const label = $('span', source)?.textContent ?? '';
+      const mirrorLabel = $('span', mirror);
+      if (mirrorLabel && mirrorLabel.textContent !== label) mirrorLabel.textContent = label;
+
+      mirror.classList.toggle('has-value', source.classList.contains('has-value'));
+      mirror.disabled = source.disabled;
+
+      const ariaLabel = source.getAttribute('aria-label');
+      if (ariaLabel) mirror.setAttribute('aria-label', ariaLabel);
+      else mirror.removeAttribute('aria-label');
+
+      const anchor = $(SELECTORS.trackingGrid, watchlist);
+      if (anchor) {
+        if (mirror.previousElementSibling !== anchor) anchor.after(mirror);
+      } else if (mirror.parentElement !== watchlist) {
+        watchlist.appendChild(mirror);
+      }
+    },
+
+    apply() {
+      for (const container of $$(SELECTORS.sidebarActions)) {
+        const list = $(SELECTORS.actionLinkButtons, container);
+        const source = this.findSource(container);
+        const watchlist = $(SELECTORS.watchlistActions, container);
+        const mirrors = [...$$(`.${this.MIRROR_CLASS}`, container)];
+
+        if (!source || !watchlist) {
+          for (const mirror of mirrors) mirror.remove();
+          if (source) source.classList.remove(this.SOURCE_CLASS);
+          this.syncActionList(list);
+          continue;
+        }
+
+        source.classList.add(this.SOURCE_CLASS);
+
+        const mirror = mirrors[0] ?? this.createMirror();
+        for (const extra of mirrors.slice(1)) extra.remove();
+
+        this.sync(mirror, source, watchlist);
+        this.syncActionList(list);
+      }
     }
   };
 
@@ -1891,6 +2093,7 @@
       ['timestamps', TimestampFeature],
       ['reviews', ReviewFeature],
       ['overviews', OverviewFeature],
+      ['specials button', SpecialsButtonFeature],
       ['dub info', DubService]
     ]),
 
@@ -1965,7 +2168,7 @@
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class', 'disabled']
       });
     },
 
