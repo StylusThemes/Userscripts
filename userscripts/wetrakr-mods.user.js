@@ -395,10 +395,10 @@
     [data-block="external_links"] .detail-tag:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
 
     /* ===== External Links ===== */
-    /* Two-column grid of link tiles replaces the loose pill cloud, each with a small outbound arrow */
+    /* Two-column grid of link tiles replaces the loose pill cloud, each with the same outbound icon as the data source link */
     [data-block="external_links"] .detail-tags { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 12px 12px 11px !important; }
     [data-block="external_links"] .detail-tag { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; padding: 6px 8px 6px 9px !important; text-align: start !important; white-space: nowrap !important; overflow: hidden !important; }
-    [data-block="external_links"] .detail-tag::after { content: "↗"; flex-shrink: 0; font-size: 9px; line-height: 1; opacity: .55; }
+    [data-block="external_links"] .detail-tag::after { content: "\\e5a4"; font-family: lucide; font-weight: 400; flex-shrink: 0; font-size: 10px; line-height: 1; opacity: .55; }
     [data-block="external_links"] .detail-tag:hover::after { color: var(--wt-text-accent); opacity: 1; }
 
     /* ===== ID Editor ===== */
