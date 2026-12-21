@@ -257,76 +257,78 @@
     if (endSpan.textContent !== finishText) endSpan.textContent = finishText;
   }
 
+  function updateMetadataViewCount(countSpan) {
+    let fullViewText = countSpan.getAttribute('aria-label');
+    if (fullViewText) {
+      fullViewText = fullViewText.replace(/\s+thousand\s+views/i, 'K views');
+      fullViewText = fullViewText.replace(/\s+million\s+views/i, 'M views');
+      fullViewText = fullViewText.replace(/\s+billion\s+views/i, 'B views');
+      countSpan.textContent = fullViewText;
+    } else {
+      countSpan.textContent = countSpan.textContent.trim() + ' views';
+    }
+  }
+
+  function fixMetadataRow(metadataRow) {
+    if (!metadataRow || metadataRow.hasAttribute('data-views-fixed')) return;
+
+    const hostContainer = metadataRow.closest('.ytContentMetadataViewModelHost');
+    if (hostContainer) {
+      hostContainer.style.setProperty('display', 'flex', 'important');
+      hostContainer.style.setProperty('flex-direction', 'column', 'important');
+      hostContainer.style.setProperty('align-items', 'flex-start', 'important');
+      hostContainer.style.maxWidth = '100%';
+    }
+
+    metadataRow.style.flexWrap = 'nowrap';
+    metadataRow.style.overflow = 'visible';
+    metadataRow.style.marginTop = '2px';
+
+    const iconWrapper = metadataRow.querySelector('.ytContentMetadataViewModelLeadingIcon');
+    if (iconWrapper) iconWrapper.style.display = 'none';
+
+    const countSpan = metadataRow.querySelector('span[aria-label*="view"]');
+    if (countSpan) updateMetadataViewCount(countSpan);
+
+    const delimiter = metadataRow.querySelector('.ytContentMetadataViewModelDelimiter');
+    if (delimiter) delimiter.textContent = ' \u2022 ';
+
+    const timeSpan = metadataRow.querySelector('span[aria-label*="ago"]');
+    if (timeSpan) {
+      const fullTimeText = timeSpan.getAttribute('aria-label');
+      if (fullTimeText) timeSpan.textContent = fullTimeText;
+    }
+
+    metadataRow.setAttribute('data-views-fixed', 'true');
+  }
+
+  function fixSearchMetadataItem(item) {
+    const text = item.textContent.trim();
+    if (!text) return;
+
+    if (text.endsWith('ago')) {
+      item.textContent = expandSearchTimeText(text);
+      item.setAttribute('data-time-fixed', 'true');
+    }
+
+    const isCount = /^[0-9\.,]+[KMB]?$/i.test(text);
+    if (isCount && !text.includes('view') && !text.endsWith('ago')) {
+      item.textContent = text + ' views';
+      item.setAttribute('data-time-fixed', 'true');
+    }
+  }
+
   function fixLayouts() {
     // PART 1: SIDEBAR / EXPERIMENTAL DESIGN ROWS (WITH TRIANGLE)
     const targetPath = 'M5 4.623v14.755a1.5 1.5 0 002.261 1.294l12.766-7.51L22 12.002l-1.973-1.162L7.26 3.33A1.5 1.5 0 005 4.623Zm2 13.88V5.497L18.056 12 7 18.503Z';
-    const paths = document.querySelectorAll('svg path');
-
-    for (const path of paths) {
-      if (path.getAttribute('d') === targetPath) {
-        const metadataRow = path.closest('.ytContentMetadataViewModelMetadataRow');
-
-        if (metadataRow && !metadataRow.hasAttribute('data-views-fixed')) {
-          const hostContainer = metadataRow.closest('.ytContentMetadataViewModelHost');
-          if (hostContainer) {
-            hostContainer.style.setProperty('display', 'flex', 'important');
-            hostContainer.style.setProperty('flex-direction', 'column', 'important');
-            hostContainer.style.setProperty('align-items', 'flex-start', 'important');
-            hostContainer.style.maxWidth = '100%';
-          }
-
-          metadataRow.style.flexWrap = 'nowrap';
-          metadataRow.style.overflow = 'visible';
-          metadataRow.style.marginTop = '2px';
-
-          const iconWrapper = metadataRow.querySelector('.ytContentMetadataViewModelLeadingIcon');
-          if (iconWrapper) iconWrapper.style.display = 'none';
-
-          const countSpan = metadataRow.querySelector('span[aria-label*="view"]');
-          if (countSpan) {
-            let fullViewText = countSpan.getAttribute('aria-label');
-            if (fullViewText) {
-              fullViewText = fullViewText.replace(/\s+thousand\s+views/i, 'K views');
-              fullViewText = fullViewText.replace(/\s+million\s+views/i, 'M views');
-              fullViewText = fullViewText.replace(/\s+billion\s+views/i, 'B views');
-              countSpan.textContent = fullViewText;
-            } else {
-              countSpan.textContent = countSpan.textContent.trim() + ' views';
-            }
-          }
-
-          const delimiter = metadataRow.querySelector('.ytContentMetadataViewModelDelimiter');
-          if (delimiter) delimiter.textContent = ' \u2022 ';
-
-          const timeSpan = metadataRow.querySelector('span[aria-label*="ago"]');
-          if (timeSpan) {
-            const fullTimeText = timeSpan.getAttribute('aria-label');
-            if (fullTimeText) timeSpan.textContent = fullTimeText;
-          }
-
-          metadataRow.setAttribute('data-views-fixed', 'true');
-        }
-      }
+    for (const path of document.querySelectorAll('svg path')) {
+      if (path.getAttribute('d') !== targetPath) continue;
+      fixMetadataRow(path.closest('.ytContentMetadataViewModelMetadataRow'));
     }
 
     // PART 2: SEARCH RESULTS / CLASSIC LIST ROWS (WITHOUT TRIANGLE)
     const searchItems = document.querySelectorAll('.inline-metadata-item.ytd-video-meta-block:not([data-time-fixed])');
-
-    for (const item of searchItems) {
-      const text = item.textContent.trim();
-      if (!text) continue;
-
-      if (text.endsWith('ago')) {
-        item.textContent = expandSearchTimeText(text);
-        item.setAttribute('data-time-fixed', 'true');
-      }
-
-      const isCount = /^[0-9\.,]+[KMB]?$/i.test(text);
-      if (isCount && !text.includes('view') && !text.endsWith('ago')) {
-        item.textContent = text + ' views';
-        item.setAttribute('data-time-fixed', 'true');
-      }
-    }
+    for (const item of searchItems) fixSearchMetadataItem(item);
   }
 
   function toggleFeature(feature, enable) {

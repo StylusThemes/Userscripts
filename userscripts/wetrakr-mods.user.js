@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name          WeTrakr - Mods
-// @version       2.2.0
+// @version       3.0.0
 // @description   Modifications and enhancements for WeTrakr
 // @author        Journey Over
 // @license       MIT
@@ -41,7 +41,6 @@
 
   const SELECTORS = Object.freeze({
     metaBox: '.detail-meta-box--desktop',
-    titleStack: '.title-stack',
     trackingTitle: '.detail-grid--min .title-stack .we-heading-1 span.we-link-none',
     externalLinks: '.detail-tags a.detail-tag',
     timestampTargets: '.entity-release-date, .detail-status-badge--airing, .media-item__progress-bar-text--episode',
@@ -49,11 +48,15 @@
     reviewText: '.comment-card__text',
     overviewBlocks: '.overview-toggle.clickable',
     overviewToggles: '.overview-toggle .see-toggle',
-    episodeToggles: '.episode-item__overview .item-more'
+    episodeToggles: '.episode-item__overview .item-more',
+    sidebarActions: '.detail-grid__actions',
+    actionLinkButtons: '.action-link-buttons',
+    watchlistActions: '.watchlist-actions',
+    trackingGrid: '.tracking-grid'
   });
 
   // Elements the script itself creates or manages. Mutations that only touch these never need a new pass
-  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-clone, .rs-dub-info, .rs-tracking-title-link';
+  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-tracking-title-link, .rs-specials-mirror';
   const OWN_STYLE_ID = 'rs-profile-menu-visibility';
 
   const DUB_LANGUAGES = MyDubList.LANGUAGES;
@@ -86,8 +89,10 @@
     profileLink('Lists', 'Lists', '/profile/lists'),
     profileLink('Library', 'Library', '/profile/library'),
     profileLink('MyStuff', 'My Stuff', '/profile/mystuff'),
+    profileLink('Recommended', 'For You', '/profile/recommended'),
     profileLink('Activity', 'Activity', '/profile/activity'),
     profileLink('Stats', 'Stats', '/profile/stats'),
+    profileLink('Wrapped', 'Wrapped', '/profile/wrapped'),
     profileLink('Settings', 'Settings', '/profile/settings')
   ]);
 
@@ -162,18 +167,19 @@
     /* ========================================================================== */
 
     /* ===== Square Everything ===== */
-    * { border-radius: 0 !important; }
+    *, *::before, *::after { border-radius: 0 !important; }
 
     /* ===== Progress Ring ===== */
     /* Hide the circular progress ring on the avatar because it clashes with the square theme */
-    svg.ring { display: none !important; }
+    svg.ring, .acct-hero__ring, .list-owner-ring { display: none !important; }
 
-    /* ===== Actor Credit Bar ===== */
-    .media-item__sort-badge { background: #6B3041 !important; }
+    /* ===== Font Weight ===== */
+    /* Reset the episode title font weight */
+    .media-item__ep-line, .media-item__ep-line-link, .media-item__ep-line-title, .episode-item__ep-line, .episode-item__ep-line-link, .episode-item__ep-line-title { font-weight: unset !important; }
 
-    /* ===== Chips + Filter Badges ===== */
-    /* Darken active filter chips and badges */
-    .active-chip, .filter-badge { background: #2a2f39 !important; }
+    /* ===== Episode Number Backdrop ===== */
+    /* Fix gradient mask behind episode numbers on posters */
+    .media-item__episode-head, .episode-item__head { background: linear-gradient(155deg, #23272eb3 0%, #20252b80 30%, #2a303726 58%, transparent 80%) !important; mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%) !important; }
 
     /* ========================================================================== */
     /* Detail Pages                                                               */
@@ -182,62 +188,410 @@
     /* ===== Shared ===== */
     /* Hide "share" button */
     .title-share { display: none !important; }
-    /* Reduce the gap below the pager */
-    .detail-title-pager { margin-bottom: 20px !important; }
+    /* Add a bit of extra spacing at the top in compact mode, still compact but not claustrophobic */
+    .detail-grid__poster { padding-top: 50px !important; }
     /* Hide the "still ongoing" hint and its remove-all-watched toggle shown for ongoing shows */
     .watching-details--all-watched { display: none !important; }
     /* Hide fully-watched progress bar (100% fill) since it adds no information */
     .watching-progress:has(.watching-progress__fill[style*="100%"]) { display: none !important; }
-    /* Hide trailer section when no trailer is available */
-    .trailer-section:has(.trailer--placeholder) { display: none !important; }
-    /* Director + Creator */
-    .detail-grid__info .detail-overview-block .detail-directed-by { margin-bottom: 20px !important; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by { font-weight: 700; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body { font-weight: 400; text-decoration: none; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body:hover { color: #8283ff; }
-    .detail-grid__info .detail-overview-block .we-text-body.detail-directed-by a.we-link-body:first-of-type { margin-left: 4px; }
-    /* Remove backgrounds on info items */
-    .detail-grid--person [class="detail-status-line"] .detail-status-badge, [class="detail-grid"] .detail-status-line.detail-meta-line .detail-status-badge, .detail-status-line.detail-meta-row .detail-status-badge, .detail-grid--min .detail-status-line.detail-meta-line .detail-status-badge { background: none !important; padding: 0px !important; }
-    .detail-grid--person [class="detail-status-line"] .detail-status-badge + .detail-status-badge::before, [class="detail-grid"] .detail-status-line.detail-meta-line .detail-status-badge + .detail-status-badge::before, .detail-status-line.detail-meta-row .detail-status-badge + .detail-status-badge::before, .detail-grid--min .detail-status-line.detail-meta-line .detail-status-badge + .detail-status-badge::before { content: "∙"; margin: 0 10px 0 4px; font-weight: bold; }
-    /* Add background on tag buttons */
-    .detail-status-badge--genre { text-decoration: none !important; background: #ffffff30 !important; padding: 3px 10px !important; margin: 0 6px 0px 0 !important; }
-    /* Spacing for ratings element */
-    .detail-info-stats { margin-top: 15px; height: 40px; }
     /* 'See more' link [Actor / Show] */
     .overview-toggle .see-toggle { display: block; margin: 12px 0 0px 0; }
     .overview-toggle .see-toggle::first-letter { text-transform: uppercase; }
     .overview-toggle .see-toggle::after { content: "➜"; }
     /* Remove the double gap on the sidebar when there is hidden sidebar items */
     .head-actions__projected:not(:has(> :not(.is-layout-hidden))) { display: none !important; }
+    /* Hide an empty anime vote block so it does not leave a double gap between neighboring sidebar cards */
+    [data-block="anime_vote"]:not(:has(anime-vote-box *)) { display: none !important; }
+    /* Actor Credit Bar */
+    .media-item__sort-badge { background: #6B3041 !important; }
+    /* Tag buttons font size */
+    .detail-status-badge--genre { font-size: 12px !important; }
 
-    /* ===== Title Stack: Actor ===== */
-    /* Remove margin on the department badge (e.g., "Acting") next to name */
-    .detail-grid--person .person-badge-department { margin-left: 0px !important; }
-    /* Hide 'rate now' button */
-    .detail-grid--person .detail-info-stats { display: none; }
+    /* ===== Title Stacks: Movies + Shows ===== */
+    /* Title stack layout */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: flex-start !important; height: auto !important; flex: 0 0 auto !important; gap: 8px !important; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > * { flex: 0 0 auto !important; width: auto !important; max-width: 100%; }
+    /* Inline title and certification */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 { display: block !important; line-height: 1.2; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 .detail-certification { display: inline-flex !important; vertical-align: middle; margin-inline-start: 8px; }
+    /* Title stack ordering */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-meta-line { order: 1; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-status-line:not(.detail-status-line--above):not(.detail-meta-line) { order: 2; }
+    /* Hide the native season status badge */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--season { display: none !important; }
+    /* Recreate the season complete badge beside the series status */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack:has(.detail-status-badge--season .fa-check) > .detail-status-line--above::after { content: "Season complete"; display: inline-flex; align-items: center; align-self: flex-start; font-size: var(--font-size-2); font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .15); color: #fff; line-height: 1.4; margin-left: 6px; }
+    /* Remove the leading metadata separator */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line::before { display: none !important; }
+    /* Metadata text color */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line .detail-status-badge:not(a) { color: #fff !important; opacity: 1 !important; }
+    /* Genre badges */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre { display: inline-flex; align-items: center; font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .10); color: #fff; line-height: 1.4; text-decoration: none !important; transition: background 0.15s ease; margin-inline-start: 0 !important; }
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--genre:hover { background: rgba(255, 255, 255, .25); color: #fff; }
 
-    /* ===== Status Badge ===== */
-    /* Hide the original badge once its clone takes the slot above the title */
-    .rs-hidden-original { display: none !important; }
+    /* ===== Title Stacks: Seasons + Episodes ===== */
+    /* Remove metadata badge styling */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) .detail-grid__info .detail-info .title-stack .detail-meta-row .detail-status-badge { background: none !important; padding: 0 !important; }
+    /* Metadata separators */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) .detail-grid__info .detail-info .title-stack .detail-meta-row .detail-status-badge + .detail-status-badge::before { content: "∙"; margin: 0 10px 0 4px; font-weight: bold; }
 
-    /* ===== Title Stack: Movies + Shows + Tracking ===== */
-    [class="detail-grid"] .title-stack, .detail-grid--min .title-stack { display: flex; flex-direction: column; }
-    /* Airing badge clone: first, own line, above h1 */
-    [class="detail-grid"] .title-stack .detail-status-badge.rs-clone, .detail-grid--min .title-stack .detail-status-badge.rs-clone { order: 0; width: fit-content; margin-bottom: 8px; }
-    /* Title: second */
-    [class="detail-grid"] .title-stack .we-heading-1, .detail-grid--min .title-stack .we-heading-1 { order: 1; display: unset !important; font-size: 26px; }
-    /* Date, seasons, episodes, and runtime line: third */
-    [class="detail-grid"] .title-stack .detail-status-line.detail-meta-line, .detail-grid--min .title-stack .detail-status-line.detail-meta-line { order: 2; margin-bottom: var(--space-2); }
-    /* Genre line with hidden airing badge: fourth, below meta line */
-    [class="detail-grid"] .title-stack .detail-status-line:not(.detail-meta-line), .detail-grid--min .title-stack .detail-status-line:not(.detail-meta-line) { order: 3; }
+    /* ===== Title Stacks: Episodes Only ===== */
+    /* Increase title font size to match parent pages */
+    .detail-grid:is(.detail-grid--season, .detail-grid--episode) h1.we-heading-1.we-heading-2 { font-size: var(--font-size-6) !important; }
+    /* Episode screenshot position */
+    .detail-grid--episode .detail-grid__poster.episode-poster { top: 0 !important; }
+
+    /* === Director/Creator Formatting === */
+    /* Bold "Directed by" text node and "see more" toggle */
+    .detail-grid__info .detail-overview-block .detail-directed-by { font-weight: 700 !important; }
+    /* Reset director links and punctuation spans to normal */
+    .detail-grid__info .detail-overview-block .detail-directed-by a.we-link-body, .detail-grid__info .detail-overview-block .detail-directed-by > span { font-weight: 400 !important; }
+
+    /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
     .rs-tracking-title-link { text-decoration: none !important; color: inherit !important; cursor: pointer; }
     .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
 
+    /* ===== Popularity Block ===== */
+    /* Match the sidebar card treatment used by the info block */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box { margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box::before { content: ""; display: block; height: 2px; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px); }
+    /* Header row: icon tile, tracked micro title, and age chip */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__label { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; padding: 10px 14px 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__label > i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; flex-shrink: 0 !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; opacity: 1 !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__title-link { color: var(--wt-text-secondary) !important; text-decoration: none !important; transition: color 0.15s ease !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__title-link:hover { color: var(--wt-text-primary) !important; text-decoration: none !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__days { margin-inline-start: auto !important; padding: 2px 5px !important; font-size: 9px !important; font-weight: 700 !important; letter-spacing: .08em !important; line-height: 1.2 !important; color: var(--wt-text-muted) !important; opacity: .85 !important; background: rgba(var(--wt-ink-rgb), .04) !important; border: 1px solid rgba(var(--wt-ink-rgb), .1) !important; }
+    /* Each trend sits beside its sparkline to stay compact */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) we-popularity-trend { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 10px !important; padding: 5px 14px 10px !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__text { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__head { display: flex !important; align-items: center !important; gap: 6px !important; margin-bottom: 0 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__current { font-size: 20px !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -.02em !important; color: var(--wt-text-primary) !important; font-variant-numeric: tabular-nums !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__arrow { display: none !important; }
+    /* Delta becomes a tinted square pill with its own arrow glyph */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta { display: inline-flex !important; align-items: center !important; gap: 3px !important; margin-inline-start: 0 !important; padding: 3px 6px !important; font-size: 10px !important; font-weight: 700 !important; line-height: 1 !important; font-variant-numeric: tabular-nums !important; border: 1px solid transparent !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta::before { font-size: 7px !important; line-height: 1 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-up::before { content: "▲"; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-down::before { content: "▼"; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-flat::before { content: "■"; font-size: 5px !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-up { color: #26a252 !important; background: rgba(38, 162, 82, .12) !important; border-color: rgba(38, 162, 82, .3) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-down { color: #ff2947 !important; background: rgba(255, 41, 71, .1) !important; border-color: rgba(255, 41, 71, .28) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-flat { color: var(--wt-text-muted) !important; background: rgba(var(--wt-ink-rgb), .05) !important; border-color: rgba(var(--wt-ink-rgb), .1) !important; }
+    :root[data-theme="light"] :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-up { color: #197c3f !important; }
+    :root[data-theme="light"] :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__delta.is-down { color: #c81f3b !important; }
+    /* Rank line: keep the total number brighter than its surrounding words */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__rank { margin: 3px 0 0 !important; font-size: 11px !important; line-height: 1.4 !important; color: var(--wt-text-muted) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__rank-total { color: var(--wt-text-secondary) !important; font-weight: 600 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__rank-total span { color: var(--wt-text-muted) !important; font-weight: 400 !important; }
+    /* Sparkline: compact, clean line, only the latest point stays visible */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__svg { display: block !important; flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 46px !important; margin-top: 0 !important; overflow: visible !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__line { stroke: var(--wt-text-accent) !important; stroke-width: 2.2 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__dot { fill: var(--wt-text-accent) !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__dot--halo { opacity: .2 !important; r: 7 !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__dot:not(.popularity-trend__dot--halo):not(:last-of-type) { display: none !important; }
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend__dot:last-of-type { r: 3 !important; }
+    /* Section divider spans the card edge to edge */
+    :is([data-block="popularity"], [data-block="cast_popularity"]) .popularity-trend-box__divider { margin: 0 !important; border: 0 !important; border-top: 1px solid rgba(var(--wt-ink-rgb), .08) !important; opacity: 1 !important; }
+
+    /* ===== Info Block ===== */
+    /* Rebuild the details list as a compact spec card */
+    [data-block="info"] .detail-meta-box--desktop { padding: 0 !important; overflow: hidden !important; background: linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; }
+    /* Short accent rail across the top edge, fading into the panel border */
+    [data-block="info"] .detail-meta-box--desktop::before { content: ""; display: block; height: 2px; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px); }
+    /* Stack each label over its value so long names get the full sidebar width */
+    [data-block="info"] .detail-meta-box__row { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 5px !important; padding: 11px 14px 12px !important; text-align: start !important; transition: background-color 0.15s ease; }
+    [data-block="info"] .detail-meta-box__row:hover { background-color: rgba(var(--wt-ink-rgb), .028) !important; }
+    /* Micro labels recede so the values carry the block */
+    [data-block="info"] .detail-meta-box__label { display: block !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82 !important; margin: 0 !important; }
+    /* Values are the primary text */
+    [data-block="info"] .detail-meta-box__value { font-size: 13px !important; font-weight: 500 !important; line-height: 1.55 !important; color: var(--wt-text-primary) !important; text-align: start !important; letter-spacing: 0 !important; margin: 0 !important; }
+    [data-block="info"] .detail-meta-box__value:has(> .detail-meta-box__link) { color: var(--wt-text-muted) !important; line-height: 1.75 !important; }
+    /* Production companies read as subtle underlined links between muted commas */
+    [data-block="info"] .detail-meta-box__link { color: var(--wt-text-primary) !important; font-weight: 500 !important; text-decoration: underline !important; text-decoration-color: rgba(var(--wt-ink-rgb), .22) !important; text-underline-offset: 2px !important; transition: color 0.15s ease, text-decoration-color 0.15s ease; }
+    [data-block="info"] .detail-meta-box__link:hover { color: var(--wt-text-accent) !important; text-decoration-color: currentColor !important; }
+    /* Countries become square flag chips; entry font-size hides the trailing comma */
+    [data-block="info"] .meta-countries { justify-content: flex-start !important; gap: 6px !important; text-align: start !important; }
+    [data-block="info"] .meta-country-entry { display: inline-flex !important; align-items: center !important; font-size: 0 !important; }
+    [data-block="info"] .meta-country-item { display: inline-flex !important; align-items: center !important; gap: 7px !important; padding: 5px 9px 5px 7px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.2 !important; color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .055) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; text-decoration: none !important; white-space: nowrap !important; transition: background-color 0.15s ease, border-color 0.15s ease; }
+    [data-block="info"] .meta-country-item:hover { background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; color: var(--wt-text-primary) !important; text-decoration: none !important; }
+    [data-block="info"] .meta-flag { width: 16px !important; height: 12px !important; object-fit: cover !important; vertical-align: middle !important; box-shadow: 0 0 0 1px rgba(var(--wt-ink-rgb), .16) !important; }
+
     /* ===== Dub Information ===== */
-    .detail-meta-box .rs-dub-info { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4); }
-    .detail-meta-box .rs-dub-info .detail-meta-box__label { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; font-size: var(--font-size-0); font-weight: 600; color: #fff; letter-spacing: 0.04em; line-height: 1.4; margin: 0; }
-    .detail-meta-box .rs-dub-info .detail-meta-box__value { font-size: var(--font-size-0); font-weight: 400; color: #96a4af; line-height: 1.4; text-align: right; margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    /* The dub row shares the info card layout and gets an accent edge so availability stands out */
+    [data-block="info"] .detail-meta-box__row.rs-dub-info { box-shadow: inset 2px 0 0 var(--wt-text-accent); }
+    [data-block="info"] .detail-meta-box__row.rs-dub-info .detail-meta-box__value { color: var(--wt-text-accent) !important; font-weight: 600 !important; }
+    [data-block="info"] .detail-meta-box__row.rs-dub-info .detail-meta-box__value::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 7px; background: var(--wt-text-accent); vertical-align: 1px; }
+
+    /* ===== Remaining Sidebar Blocks ===== */
+    /* Give the remaining sidebar data blocks the same card shell as the info and popularity panels */
+    /* The top accent rail is painted as a background layer instead of a pseudo-element because several of these roots are flex or grid containers */
+    [data-block="air_time"] .air-time,
+    [data-block="credit_scenes"] .cs,
+    [data-block="anime_vote"] .av,
+    [data-block="id_editor"] .id-editor,
+    [data-block="datasource"] .refresh-data-box,
+    [data-block="releases"] .release-dates-box,
+    [data-block="tags"] .detail-tags,
+    [data-block="external_links"] .detail-tags { overflow: hidden !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+
+    /* Blocks whose root is the card itself keep zero inner padding; tags and external links set their own */
+    [data-block="air_time"] .air-time,
+    [data-block="credit_scenes"] .cs,
+    [data-block="anime_vote"] .av,
+    [data-block="id_editor"] .id-editor,
+    [data-block="datasource"] .refresh-data-box,
+    [data-block="releases"] .release-dates-box { padding: 0 !important; }
+
+    /* ===== Air Time ===== */
+    [data-block="air_time"] .air-time { gap: 0 !important; }
+    /* Header pairs the tracked micro label with a small bordered date chip */
+    [data-block="air_time"] .air-time__head { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 12px 14px 0 !important; }
+    [data-block="air_time"] .air-time__label { flex: none !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="air_time"] .air-time__when { flex: 0 1 auto !important; min-width: 0 !important; padding: 2px 6px !important; font-size: 9.5px !important; font-weight: 600 !important; line-height: 1.3 !important; letter-spacing: .02em !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .04) !important; border: 1px solid rgba(var(--wt-ink-rgb), .1) !important; }
+    /* Local time anchors the left column while the broadcaster time sits in a divided source column */
+    [data-block="air_time"] .air-time__current { align-items: flex-end !important; gap: 12px !important; padding: 9px 14px 10px !important; }
+    [data-block="air_time"] .air-time__big { font-size: 27px !important; font-weight: 800 !important; line-height: 1.05 !important; letter-spacing: -.02em !important; }
+    [data-block="air_time"] .air-time__tz { margin-top: 3px !important; font-size: 10.5px !important; line-height: 1.3 !important; color: var(--wt-text-muted) !important; }
+    [data-block="air_time"] .air-time__col--src { padding-inline-start: 12px !important; border-inline-start: 1px solid rgba(var(--wt-ink-rgb), .08) !important; }
+    [data-block="air_time"] .air-time__src-net { font-size: 10.5px !important; font-weight: 600 !important; line-height: 1.3 !important; color: var(--wt-text-secondary) !important; }
+    [data-block="air_time"] .air-time__src-time { font-size: 17px !important; font-weight: 700 !important; line-height: 1.15 !important; color: var(--wt-text-primary) !important; }
+    [data-block="air_time"] .air-time__src-meta { font-size: 10px !important; line-height: 1.3 !important; color: var(--wt-text-muted) !important; }
+    [data-block="air_time"] .air-time__ampm { font-size: .55em !important; font-weight: 700 !important; color: var(--wt-text-muted) !important; }
+    /* Personal vote row, help text, and the expand toggle share the card's inner padding */
+    [data-block="air_time"] .air-time__mine-row { padding: 0 14px 8px !important; }
+    [data-block="air_time"] .air-time__help-row { align-items: center !important; gap: 8px !important; padding: 0 14px 11px !important; }
+    [data-block="air_time"] .air-time__help { font-size: 10.5px !important; line-height: 1.4 !important; color: var(--wt-text-muted) !important; }
+    [data-block="air_time"] .air-time__toggle { flex: none !important; width: 24px !important; height: 24px !important; font-size: 10px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="air_time"] .air-time__toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* The expanded option list matches the neutral footer buttons; the user's own option keeps the site color */
+    [data-block="air_time"] .air-time__options { gap: 5px !important; padding: 0 10px 10px !important; }
+    [data-block="air_time"] .air-time__option { padding: 8px 10px !important; font-size: 11.5px !important; }
+    [data-block="air_time"] .air-time__option:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; }
+    [data-block="air_time"] .air-time__option:not(.is-mine):hover:not(:disabled) { background: rgba(var(--wt-ink-rgb), .12) !important; }
+
+    /* ===== Anime Vote ===== */
+    [data-block="anime_vote"] .av { gap: 0 !important; }
+    /* Header mirrors the other sidebar cards with a micro label and square info button */
+    [data-block="anime_vote"] .av__head { gap: 6px !important; padding: 10px 14px 0 !important; }
+    [data-block="anime_vote"] .av__label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="anime_vote"] .av__info { width: 22px !important; height: 22px !important; font-size: 11px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="anime_vote"] .av__info:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Neutral surfaces skip the active button so the site's green/red selected state stays intact */
+    [data-block="anime_vote"] .av__btns { gap: 5px !important; padding: 8px 12px 12px !important; }
+    [data-block="anime_vote"] .av__btn { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; }
+    [data-block="anime_vote"] .av__btn:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .045) !important; border-color: rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="anime_vote"] .av__btn:hover:not(:disabled):not(.is-mine) { background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Closed result and hint sit inside the card with tighter padding and square corners */
+    [data-block="anime_vote"] .av__closed { margin: 8px 12px 12px !important; padding: 8px 10px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="anime_vote"] .av__closed-badge { width: 22px !important; height: 22px !important; }
+    [data-block="anime_vote"] .av__hint { padding: 0 12px 10px !important; font-size: 10.5px !important; line-height: 1.4 !important; }
+
+    /* ===== Keywords ===== */
+    /* Keywords wrap in a chip cloud that shares the square chip styling of the info block */
+    [data-block="tags"] .detail-tags { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; padding: 12px 12px 11px !important; }
+    [data-block="tags"] .detail-tag,
+    [data-block="external_links"] .detail-tag { padding: 4px 8px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.3 !important; color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; text-decoration: none !important; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    [data-block="tags"] .detail-tag:hover,
+    [data-block="external_links"] .detail-tag:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+
+    /* ===== External Links ===== */
+    /* Two-column grid of link tiles replaces the loose pill cloud, each with the same outbound icon as the data source link */
+    [data-block="external_links"] .detail-tags { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 12px 12px 11px !important; }
+    [data-block="external_links"] .detail-tag { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; padding: 6px 8px 6px 9px !important; text-align: start !important; white-space: nowrap !important; overflow: hidden !important; }
+    [data-block="external_links"] .detail-tag::after { content: "\\e5a4"; font-family: lucide; font-weight: 400; flex-shrink: 0; font-size: 10px; line-height: 1; opacity: .55; }
+    [data-block="external_links"] .detail-tag:hover::after { color: var(--wt-text-accent); opacity: 1; }
+
+    /* ===== ID Editor ===== */
+    [data-block="id_editor"] .id-editor { gap: 0 !important; }
+    /* Accent icon tile matches the popularity header, with a micro label beside it */
+    [data-block="id_editor"] .id-editor__head { gap: 7px !important; padding: 10px 14px 0 !important; }
+    [data-block="id_editor"] .id-editor__title { display: flex !important; align-items: center !important; gap: 7px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="id_editor"] .id-editor__title i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; margin-inline-end: 0 !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="id_editor"] .id-editor__hint { margin: 0 !important; padding: 7px 14px 10px !important; font-size: 11px !important; line-height: 1.45 !important; color: var(--wt-text-muted) !important; }
+    /* Edit action reads as a subdued footer button rather than a full gray slab */
+    [data-block="id_editor"] .id-editor__btn { width: auto !important; margin: 0 10px 10px !important; padding: 7px 10px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; text-align: center !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="id_editor"] .id-editor__btn:hover:not(:disabled) { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+
+    /* ===== Data Source ===== */
+    /* The outer box is the card, so the nested metadata list drops its own surface and the actions become a footer */
+    [data-block="datasource"] .refresh-data-box { display: flex !important; flex-direction: column !important; gap: 0 !important; }
+    [data-block="datasource"] .refresh-data-box__card { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+    [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 9px 14px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
+    [data-block="datasource"] .refresh-data-box__card .detail-meta-box__row:last-child { border-bottom: 0 !important; }
+    [data-block="datasource"] .refresh-data-box__card .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="datasource"] .refresh-data-box__card .detail-meta-box__value { margin: 0 !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.35 !important; color: var(--wt-text-primary) !important; text-align: end !important; white-space: normal !important; }
+    /* Source link uses the same subtle underline treatment as production links */
+    [data-block="datasource"] .refresh-data-box__source-link { display: inline-flex !important; align-items: center !important; gap: 5px !important; color: var(--wt-text-primary) !important; font-weight: 600 !important; text-decoration: underline !important; text-decoration-color: rgba(var(--wt-ink-rgb), .22) !important; text-underline-offset: 2px !important; transition: color 0.15s ease, text-decoration-color 0.15s ease !important; }
+    [data-block="datasource"] .refresh-data-box__source-link i { font-size: 9px !important; opacity: .7 !important; }
+    [data-block="datasource"] .refresh-data-box__source-link:hover { color: var(--wt-text-accent) !important; text-decoration-color: currentColor !important; }
+    /* Action buttons split the footer evenly so they stay one compact row */
+    [data-block="datasource"] .refresh-data-box__actions { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; padding: 10px !important; border-top: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
+    [data-block="datasource"] .refresh-data-box__action { flex: 1 1 0 !important; min-width: 0 !important; justify-content: center !important; gap: 6px !important; padding: 7px 8px !important; font-size: 11px !important; font-weight: 600 !important; line-height: 1.2 !important; text-align: center !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+    [data-block="datasource"] .refresh-data-box__action i { width: auto !important; font-size: 11px !important; color: var(--wt-text-muted) !important; transition: color 0.15s ease; }
+    [data-block="datasource"] .refresh-data-box__action:hover:not(:disabled) { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+    [data-block="datasource"] .refresh-data-box__action:hover:not(:disabled) i { color: var(--wt-text-primary) !important; }
+    [data-block="datasource"] .refresh-data-box__action-text { align-items: center !important; }
+    [data-block="datasource"] .refresh-data-box__hint { margin: 0 !important; padding: 0 12px 10px !important; font-size: 10.5px !important; line-height: 1.4 !important; }
+
+    /* ===== Release Dates ===== */
+    /* Header and icon tile mirror the other card headers */
+    [data-block="releases"] .release-dates-box__label { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; padding: 12px 14px 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="releases"] .release-dates-box__label i { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 18px !important; height: 18px !important; font-size: 9px !important; line-height: 1 !important; color: var(--wt-text-accent) !important; opacity: 1 !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    /* Rows stay compact with the date aligned to the end of each row */
+    [data-block="releases"] .release-dates-box__list { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
+    [data-block="releases"] .release-dates-box__list .detail-meta-box__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 8px 14px 9px !important; border-bottom: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
+    [data-block="releases"] .release-dates-box__list .detail-meta-box__row:last-child { border-bottom: 0 !important; }
+    [data-block="releases"] .release-dates-box__list .detail-meta-box__label { flex: none !important; margin: 0 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="releases"] .release-dates-box__list .detail-meta-box__value { margin: 0 !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.35 !important; color: var(--wt-text-primary) !important; text-align: end !important; white-space: normal !important; }
+    /* Country flags match the info block's flag sizing inside each date */
+    [data-block="releases"] .meta-release-date { display: inline-flex !important; align-items: center !important; gap: 5px !important; white-space: nowrap !important; }
+    [data-block="releases"] .meta-flag { width: 16px !important; height: 12px !important; object-fit: cover !important; vertical-align: middle !important; box-shadow: 0 0 0 1px rgba(var(--wt-ink-rgb), .16) !important; }
+
+    /* ===== Credit Scenes ===== */
+    [data-block="credit_scenes"] .cs { gap: 0 !important; }
+    /* Header uses the same tracked micro label and square toggle as the air time card */
+    [data-block="credit_scenes"] .cs__head { align-items: center !important; gap: 8px !important; padding: 12px 14px 0 !important; }
+    [data-block="credit_scenes"] .cs__label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    [data-block="credit_scenes"] .cs__count { font-size: 10px !important; color: var(--wt-text-muted) !important; }
+    [data-block="credit_scenes"] .cs__toggle { flex: none !important; width: 24px !important; height: 24px !important; font-size: 10px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="credit_scenes"] .cs__toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Compact summary keeps the verdict and During/After chips on one short row */
+    [data-block="credit_scenes"] .cs__compact { gap: 6px !important; padding: 8px 12px 12px !important; }
+    [data-block="credit_scenes"] .cs__compact-verdict { height: 28px !important; padding: 0 10px !important; gap: 6px !important; font-size: 11px !important; font-weight: 700 !important; }
+    /* Unknown state uses a neutral bordered surface instead of the solid verdict color */
+    [data-block="credit_scenes"] .cs--unknown .cs__compact-verdict { font-size: 11px !important; font-weight: 600 !important; color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="credit_scenes"] .cs__compact-answer { gap: 5px !important; }
+    [data-block="credit_scenes"] .cs__compact-answer i { font-size: 9px !important; }
+    [data-block="credit_scenes"] .cs--unknown .cs__compact-answer i { color: var(--wt-text-accent) !important; }
+    [data-block="credit_scenes"] .cs__compact-parts { gap: 5px !important; }
+    [data-block="credit_scenes"] .cs__compact-part { height: 28px !important; padding: 0 8px !important; gap: 4px !important; font-size: 10.5px !important; background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; }
+    [data-block="credit_scenes"] .cs__compact-part i { font-size: 8px !important; }
+    /* Expanded view: verdict, voting buttons, and hint line up with the compact paddings */
+    [data-block="credit_scenes"] .cs__full { gap: 8px !important; padding: 8px 12px 12px !important; }
+    [data-block="credit_scenes"] .cs__verdict { gap: 8px !important; padding: 8px 10px !important; }
+    [data-block="credit_scenes"] .cs__badge { width: 26px !important; height: 26px !important; font-size: 12px !important; }
+    [data-block="credit_scenes"] .cs__vote { gap: 6px !important; }
+    [data-block="credit_scenes"] .cs__vote-label { font-size: 11px !important; line-height: 1.4 !important; }
+    [data-block="credit_scenes"] .cs__vote-btns { gap: 5px !important; }
+    /* Neutral surfaces skip the active button so the site's yes/no colors stay intact */
+    [data-block="credit_scenes"] .cs__btn { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; }
+    [data-block="credit_scenes"] .cs__btn:not(.is-mine) { background: rgba(var(--wt-ink-rgb), .045) !important; border-color: rgba(var(--wt-ink-rgb), .09) !important; }
+    [data-block="credit_scenes"] .cs__btn:hover:not(:disabled):not(.is-mine) { background: rgba(var(--wt-ink-rgb), .12) !important; }
+    [data-block="credit_scenes"] .cs__btn i { font-size: 10px !important; }
+    [data-block="credit_scenes"] .cs__btn small { font-size: 10px !important; }
+    [data-block="credit_scenes"] .cs__hint { font-size: 10.5px !important; line-height: 1.4 !important; }
+    [data-block="credit_scenes"] .cs__hint i { font-size: 9px !important; }
+
+    /* ===== Rating Breakdown ===== */
+    /* Card shell matches the sidebar data blocks; the rail is a background layer because the card is a grid */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar { padding: 11px 14px 12px !important; column-gap: 12px !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+    /* Both toggles sit in the top padding corner and share the small square button style */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__toggle--sidebar { top: 10px !important; inset-inline-end: 10px !important; width: 22px !important; height: 22px !important; font-size: 9px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__settings.rating-breakdown__toggle--sidebar { top: 10px !important; inset-inline-end: 36px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__toggle--sidebar:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Empty message leaves room for the toggle pair and uses the small metadata size */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--no-community { padding-top: 11px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__empty { margin-top: 0 !important; padding-inline-end: 56px !important; font-size: 11px !important; line-height: 1.45 !important; color: var(--wt-text-muted) !important; white-space: normal !important; }
+    /* Expanded state: micro label, smaller stars, and a quiet reactions button */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__hint { align-items: center !important; height: auto !important; margin-top: 8px !important; gap: 6px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__hint-label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__stars { gap: 1px !important; margin-top: 6px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__star { font-size: 20px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar:not(.rating-breakdown--collapsed) .rating-breakdown__reactions { gap: 6px !important; margin-top: 9px !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions { width: 100% !important; gap: 6px !important; padding: 7px 10px !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .12em !important; line-height: 1.2 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown__add-reactions-icon { width: 16px !important; height: 14px !important; font-size: 13px !important; }
+    /* Community figures keep a clear hierarchy when ratings are available */
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar .rating-breakdown__average { font-size: 26px !important; letter-spacing: -.02em !important; }
+    .detail-grid__actions .rating-breakdown-section .rating-breakdown--sidebar .rating-breakdown__votes { font-size: 10.5px !important; color: var(--wt-text-muted) !important; }
+
+    /* ===== Sidebar Actions ===== */
+    /* Tracking, streaming, and action tiles share the same card shell as the data blocks */
+    .detail-grid__actions .watchlist-actions,
+    .detail-grid__actions .networks--sidebar,
+    .detail-grid__actions .action-link-buttons { border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; box-shadow: 0 8px 22px rgba(var(--wt-shadow-rgb), .14) !important; background: linear-gradient(90deg, var(--wt-text-accent) 0, var(--wt-text-accent) 48px, rgba(var(--wt-ink-rgb), .07) 48px) top / 100% 2px no-repeat, linear-gradient(180deg, rgba(var(--wt-ink-rgb), .055) 0%, rgba(var(--wt-ink-rgb), .025) 100%) !important; }
+    .detail-grid__actions .watchlist-actions { gap: 9px !important; padding: 12px !important; }
+    /* Community tracking bars keep their proportions but use the neutral card surface */
+    .detail-grid__actions .tracking-bars { height: 42px !important; gap: 5px !important; }
+    .detail-grid__actions .tracking-bar-track { height: 42px !important; }
+    .detail-grid__actions .tracking-bar-fill { background: rgba(var(--wt-ink-rgb), .12) !important; border-radius: 0 !important; }
+    .detail-grid__actions .tracking-bar-fill.is-max { background: rgba(255, 231, 41, .35) !important; }
+    :root[data-theme="light"] .detail-grid__actions .tracking-bar-fill.is-max { background: rgba(255, 231, 41, .65) !important; }
+    .detail-grid__actions .tracking-bar-count { font-size: 12px !important; font-weight: 700 !important; color: var(--wt-text-muted) !important; }
+    .detail-grid__actions .tracking-bar-fill.is-max .tracking-bar-count { color: #ffd729 !important; }
+    :root[data-theme="light"] .detail-grid__actions .tracking-bar-fill.is-max .tracking-bar-count { color: var(--wt-text-highlight) !important; }
+    /* Status buttons become compact square tiles; pressed states keep the site's yellow fill */
+    .detail-grid__actions .tracking-grid { gap: 5px !important; }
+    .detail-grid__actions .tracking-btn { min-height: 50px !important; gap: 6px !important; padding: 6px 2px !important; border-radius: 0 !important; }
+    .detail-grid__actions .tracking-btn:not(.active):not(.is-playing-active) { background: rgba(var(--wt-ink-rgb), .05) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .tracking-btn:not(.active):not(.is-playing-active):hover { background: rgba(var(--wt-ink-rgb), .12) !important; }
+    .detail-grid__actions .tracking-btn i { font-size: 14px !important; }
+    .detail-grid__actions .tracking-btn .tracking-btn-label { font-size: 7.5px !important; letter-spacing: .04em !important; }
+    /* Progress strip is shorter and uses tighter interior padding */
+    .detail-grid__actions .watching-progress.open { height: 50px !important; }
+    .detail-grid__actions .watching-progress__content { padding: 0 11px !important; }
+    .detail-grid__actions .watching-progress__pct { font-size: 16px !important; }
+    .detail-grid__actions .watching-progress__elapsed,
+    .detail-grid__actions .watching-progress__remaining { font-size: 10px !important; }
+    .detail-grid__actions .watching-progress__left-label { margin-top: 4px !important; font-size: 9px !important; letter-spacing: .1em !important; }
+    /* Compact the watched strip enough that the date never truncates, while keeping the date at full size */
+    .detail-grid__actions .watched-details__header { --header-gap: 5px !important; --lead-w: 10px !important; gap: 5px !important; min-height: 24px !important; padding: 0 8px !important; }
+    .detail-grid__actions .watched-details__watched-at { overflow: visible !important; }
+    .detail-grid__actions .watched-details__watched-at-text { flex: 0 0 auto !important; min-width: auto !important; overflow: visible !important; text-overflow: clip !important; }
+    .detail-grid__actions .watched-details__watched-at-time { font-size: 11px !important; }
+    .detail-grid__actions .watched-details__sep { font-size: 10px !important; }
+    .detail-grid__actions .watched-details__plays { gap: 4px !important; font-size: 11px !important; }
+    .detail-grid__actions .watched-details__plays i { font-size: 10px !important; }
+    .detail-grid__actions .watched-details__history-toggle { width: 24px !important; height: 24px !important; font-size: 9px !important; border-radius: 0 !important; }
+    /* Tracking history reads as a quiet footer button instead of a purple slab */
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn { height: 32px !important; padding: 0 9px !important; gap: 5px !important; font-size: 10px !important; letter-spacing: .1em !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn i { font-size: 11px !important; }
+    .detail-grid__actions .rewatch-actions--history .rewatch-btn:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* The real specials toggle stays hidden in the action list while its visible mirror lives in the tracking card */
+    .detail-grid__actions .action-link-buttons .rs-specials-source { display: none !important; }
+    /* Hide the action tile card when the specials button was its only visible entry */
+    .detail-grid__actions .action-link-buttons.rs-action-links-empty,
+    .detail-grid__actions .action-link-buttons:not(:has(> .action-link-button:not(.rs-specials-source))) { display: none !important; }
+    .detail-grid__actions .watchlist-actions .rs-specials-mirror { width: 100% !important; justify-content: flex-start !important; }
+    /* "Where to watch" uses the same header rhythm as the other sidebar cards */
+    .detail-grid__actions .networks--sidebar { padding: 12px 14px 13px !important; }
+    .detail-grid__actions .networks--sidebar .networks-header { align-items: center !important; gap: 7px !important; margin-bottom: 8px !important; }
+    .detail-grid__actions .networks--sidebar .networks-box-label { margin-inline-end: auto !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .14em !important; line-height: 1.4 !important; text-transform: uppercase !important; color: var(--wt-text-muted) !important; opacity: .82; }
+    .detail-grid__actions .networks--sidebar .networks-toggle { width: 22px !important; height: 22px !important; margin-inline-start: 0 !important; font-size: 9px !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .networks-toggle:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Streaming logos and the expand tile shrink slightly so the row fits the card padding */
+    .detail-grid__actions .networks--sidebar .networks-compact { gap: 6px !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logos { gap: 5px !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logo { width: 34px !important; height: 34px !important; border-radius: 0 !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; background: rgba(var(--wt-ink-rgb), .045) !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__logo img { border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__more-tile { width: 34px !important; height: 34px !important; font-size: 12px !important; border-radius: 0 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .networks--sidebar .networks-compact__more:hover .networks-compact__more-tile { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Expanded provider grid becomes four compact columns instead of a 3-per-row wrap that left a large gap */
+    .detail-grid__actions .networks--sidebar .providers-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important; align-items: start !important; gap: 8px 6px !important; margin-bottom: 10px !important; }
+    .detail-grid__actions .networks--sidebar .provider-item { width: 56px !important; min-width: 0 !important; justify-self: center !important; gap: 4px !important; }
+    .detail-grid__actions .networks--sidebar .provider-logo-wrap { width: 56px !important; height: 56px !important; border-radius: 0 !important; border: 1px solid rgba(var(--wt-ink-rgb), .08) !important; background: rgba(var(--wt-ink-rgb), .045) !important; }
+    .detail-grid__actions .networks--sidebar .provider-logo { border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .provider-badges { gap: 3px !important; }
+    .detail-grid__actions .networks--sidebar .provider-badge { padding: 2px 4px !important; font-size: 8.5px !important; letter-spacing: .05em !important; border-radius: 0 !important; }
+    /* The show-less control matches the provider tile size and reads as a quiet square button */
+    .detail-grid__actions .networks--sidebar .provider-toggle__circle { width: 56px !important; height: 56px !important; font-size: 14px !important; border-radius: 0 !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; }
+    .detail-grid__actions .networks--sidebar .provider-toggle__label { margin-top: 0 !important; font-size: 9.5px !important; font-weight: 600 !important; color: var(--wt-text-muted) !important; }
+    .detail-grid__actions .networks--sidebar .provider-toggle:hover .provider-toggle__circle { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; }
+    /* Footer stays one line with a subtle separator above the country selector and attribution */
+    .detail-grid__actions .networks--sidebar .providers-footer { align-items: center !important; gap: 8px !important; margin-top: 0 !important; padding-top: 9px !important; border-top: 1px solid rgba(var(--wt-ink-rgb), .07) !important; }
+    .detail-grid__actions .networks--sidebar .providers-footer__left { flex: 1 1 auto !important; min-width: 0 !important; gap: 8px !important; }
+    .detail-grid__actions .networks--sidebar .provider-country-trigger { gap: 5px !important; font-size: 11px !important; color: var(--wt-text-secondary) !important; }
+    .detail-grid__actions .networks--sidebar .provider-country-flag { width: 16px !important; height: 12px !important; border-radius: 0 !important; }
+    .detail-grid__actions .networks--sidebar .justwatch-attribution { margin-inline-start: auto !important; opacity: .55 !important; }
+    /* Action links become a compact two-column tile grid; filled actions keep the site gradient */
+    .detail-grid__actions .action-link-buttons { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 12px 12px 11px !important; margin-top: 0 !important; }
+    .detail-grid__actions .action-link-button { min-width: 0 !important; gap: 7px !important; padding: 7px 9px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.25 !important; text-align: start !important; color: var(--wt-text-secondary) !important; background: rgba(var(--wt-ink-rgb), .045) !important; border: 1px solid rgba(var(--wt-ink-rgb), .09) !important; border-radius: 0 !important; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+    .detail-grid__actions .action-link-button i { width: 14px !important; font-size: 11px !important; color: var(--wt-text-muted) !important; transition: color 0.15s ease; }
+    .detail-grid__actions .action-link-button span { flex: 1 1 auto !important; min-width: 0 !important; line-height: 1.25 !important; }
+    .detail-grid__actions .action-link-button:hover { color: var(--wt-text-primary) !important; background: rgba(var(--wt-ink-rgb), .12) !important; border-color: rgba(var(--wt-ink-rgb), .22) !important; }
+    .detail-grid__actions .action-link-button:hover i { color: var(--wt-text-primary) !important; }
+    .detail-grid__actions .action-link-button.has-value { color: #fff !important; background: var(--wt-gradient-lit) !important; border-color: transparent !important; }
+    .detail-grid__actions .action-link-button.has-value i { color: #fff !important; opacity: 1 !important; }
 
     /* ========================================================================== */
     /* Reviews                                                                    */
@@ -281,13 +635,15 @@
     .media-item__border-overlay, .episode-item__border-overlay { display: none !important; }
 
     /* ===== Rating Badge ===== */
-    /* Hide "Rate Now" on posters when no rating exists */
+    /* Hide "Rate Now" when no rating exists */
     .media-item__poster .media-item__rating-overlay:has(we-rating-badge.is-rate-now),
     .media-item__poster we-rating-badge.is-rate-now,
     .media-item__poster .we-rb--rate,
     .episode-item__poster .episode-item__rating-overlay:has(we-rating-badge.is-rate-now),
     .episode-item__poster we-rating-badge.is-rate-now,
-    .episode-item__poster .we-rb--rate { display: none !important; }
+    .episode-item__poster .we-rb--rate,
+    .episode-item__date-chip--rate,
+    .rating-badge--empty { display: none !important; }
 
     /* ===== Release / Watched Date ===== */
     /* Keep the eye icon, date, and time on one line to prevent wrapping and misalignment on narrow cards */
@@ -304,14 +660,32 @@
     /* ========================================================================== */
 
     /* ===== Stats Cards ===== */
-    /* Lighten the stats card background */
-    .stats-card { background: #282e38 !important; }
+    /* stats card text elements to 12px font size */
+    .stats-card .stats-card__chip, .stats-card .stats-card__detail-line, .stats-card .stats-card__detail-value { font-size: 12px !important; }
+
+    /* ===== Next Episodes ===== */
+    /* Hide the air date/time line inside the Next Episodes section on the overview page */
+    #nexttowatch .episode-item__date-line { display: none !important; }
 
     /* ===== Badges ===== */
     /* Hide the separater */
     .profile-head .profile-headline-stats__sep { display: none !important; }
     /* Hide the badges container */
     .profile-head .earned-badges-link { display: none !important; }
+    /* Hide the profile-level pill */
+    .username-row .profile-level { display: none !important }
+
+    /* ========================================================================== */
+    /* Profile Next to Watch                                                           */
+    /* ========================================================================== */
+
+    /* ===== Next to Watch ===== */
+    /* Hide the date on Continue Watching cards without touching the other next-to-watch sections */
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/continue"]) .media-item__date-line,
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/continue"]) .entity-release-date { display: none !important; }
+    /* Hide the date and time on Next Episodes cards without touching the other next-to-watch sections */
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/episodes"]) .episode-item__date-line,
+    profile-nexttowatch .profile-section:has(a.grid-header-title-link[href="/profile/nexttowatch/episodes"]) .entity-release-date { display: none !important; }
 
     /* ========================================================================== */
     /* Navigation + Menus                                                         */
@@ -734,34 +1108,6 @@
     }
   };
 
-  const StatusBadgeFeature = {
-    BADGE_SELECTOR: '.detail-status-badge--airing:not(.rs-hidden-original):not(.rs-clone), .detail-status-badge--status:not(.rs-hidden-original):not(.rs-clone)',
-
-    reset() {
-      for (const clone of $$('.rs-clone')) clone.remove();
-      for (const original of $$('.rs-hidden-original')) original.classList.remove('rs-hidden-original');
-    },
-
-    apply() {
-      const stacks = $$(SELECTORS.titleStack);
-      if (!stacks.length) return;
-
-      const titleStack = [...stacks].find(element => element.offsetParent !== null);
-      if (!titleStack || $('.rs-clone', titleStack)) return;
-
-      const heading = $('.we-heading-1', titleStack);
-      const statusBadge = $('.detail-status-line:not(.detail-meta-line)', titleStack)?.querySelector(this.BADGE_SELECTOR);
-      if (!heading || !statusBadge) return;
-
-      statusBadge.classList.add('rs-hidden-original');
-
-      const clone = statusBadge.cloneNode(true);
-      clone.classList.remove('rs-hidden-original');
-      clone.classList.add('rs-clone');
-      titleStack.prepend(clone);
-    }
-  };
-
   const TrackingTitleFeature = {
     isTrackingPage() {
       return TRACKING_PATH_PATTERN.test(location.pathname);
@@ -785,6 +1131,8 @@
         const link = document.createElement('a');
         link.className = 'rs-tracking-title-link';
         link.href = target;
+        // The site's own click handler on the title span returns false when its logo toggle is unavailable, which makes Angular call preventDefault(); stop the click in capture so the link still navigates
+        link.addEventListener('click', event => event.stopPropagation(), true);
         title.before(link);
         link.appendChild(title);
       }
@@ -818,12 +1166,11 @@
         const card = button.closest('we-comment-card');
         if (!card || card.dataset.rsReviewExpanded) continue;
 
-        card.dataset.rsReviewExpanded = 'true';
-
         const text = $(SELECTORS.reviewText, card)?.textContent.trimEnd() ?? '';
         if (!this.TRUNCATED.test(text) || this.LESS.test(button.textContent)) continue;
 
         button.click();
+        card.dataset.rsReviewExpanded = 'true';
         expanded++;
       }
 
@@ -836,10 +1183,15 @@
     // A toggle is clicked at most once. Re-clicking before the site finishes re-rendering would collapse it again
     clicked: new WeakSet(),
 
+    // Detail overviews label the toggle "Read more"/"Show less"; older markup uses "See more"/"See less"
     TOGGLE_GROUPS: Object.freeze([
-      { selector: SELECTORS.overviewToggles, expand: 'see more', collapse: 'see less' },
-      { selector: SELECTORS.episodeToggles, expand: 'read more', collapse: 'show less' }
+      { selector: SELECTORS.overviewToggles, expand: ['see more', 'read more'], collapse: ['see less', 'show less'] },
+      { selector: SELECTORS.episodeToggles, expand: ['read more'], collapse: ['show less'] }
     ]),
+
+    hasLabel(label, prefixes) {
+      return prefixes.some(prefix => label.startsWith(prefix));
+    },
 
     isExcluded() {
       return location.pathname.startsWith('/people');
@@ -873,12 +1225,12 @@
         for (const toggle of $$(selector)) {
           const label = toggle.textContent.trim().toLowerCase();
 
-          if (label.startsWith(expand)) {
+          if (this.hasLabel(label, expand)) {
             if (this.clicked.has(toggle)) continue;
             this.clicked.add(toggle);
             toggle.click();
             expanded++;
-          } else if (!label.startsWith(collapse)) {
+          } else if (!this.hasLabel(label, collapse)) {
             continue;
           }
 
@@ -921,6 +1273,93 @@
 
       this.lastCss = css;
       if (css || style) this.styleElement().textContent = css;
+    }
+  };
+
+  // Keeps the site's specials toggle working while presenting it inside the tracking card
+  const SpecialsButtonFeature = {
+    MIRROR_CLASS: 'rs-specials-mirror',
+    SOURCE_CLASS: 'rs-specials-source',
+    EMPTY_LIST_CLASS: 'rs-action-links-empty',
+
+    // The seedling icon identifies the specials toggle without relying on its localized label
+    findSource(container) {
+      for (const button of $$(`${SELECTORS.actionLinkButtons} .action-link-button`, container)) {
+        if (button.querySelector('i.fa-seedling')) return button;
+      }
+      return null;
+    },
+
+    createMirror() {
+      const mirror = document.createElement('button');
+      mirror.type = 'button';
+      mirror.className = `action-link-button ${this.MIRROR_CLASS}`;
+
+      const icon = document.createElement('i');
+      icon.className = 'fas fa-seedling';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const label = document.createElement('span');
+      mirror.append(icon, label);
+      mirror.addEventListener('click', () => mirror.source?.click());
+      return mirror;
+    },
+
+    // The action tile card should disappear when the hidden specials button was its only content
+    syncActionList(list) {
+      if (!list) return;
+
+      const hasVisibleButton = [...list.children].some(child =>
+        child.matches('.action-link-button:not(.rs-specials-source)') && getComputedStyle(child).display !== 'none'
+      );
+      list.classList.toggle(this.EMPTY_LIST_CLASS, !hasVisibleButton);
+    },
+
+    // The mirror never moves the Angular node, so the site can still update and destroy it safely
+    sync(mirror, source, watchlist) {
+      mirror.source = source;
+
+      const label = $('span', source)?.textContent ?? '';
+      const mirrorLabel = $('span', mirror);
+      if (mirrorLabel && mirrorLabel.textContent !== label) mirrorLabel.textContent = label;
+
+      mirror.classList.toggle('has-value', source.classList.contains('has-value'));
+      mirror.disabled = source.disabled;
+
+      const ariaLabel = source.getAttribute('aria-label');
+      if (ariaLabel) mirror.setAttribute('aria-label', ariaLabel);
+      else mirror.removeAttribute('aria-label');
+
+      const anchor = $(SELECTORS.trackingGrid, watchlist);
+      if (anchor) {
+        if (mirror.previousElementSibling !== anchor) anchor.after(mirror);
+      } else if (mirror.parentElement !== watchlist) {
+        watchlist.appendChild(mirror);
+      }
+    },
+
+    apply() {
+      for (const container of $$(SELECTORS.sidebarActions)) {
+        const list = $(SELECTORS.actionLinkButtons, container);
+        const source = this.findSource(container);
+        const watchlist = $(SELECTORS.watchlistActions, container);
+        const mirrors = [...$$(`.${this.MIRROR_CLASS}`, container)];
+
+        if (!source || !watchlist) {
+          for (const mirror of mirrors) mirror.remove();
+          if (source) source.classList.remove(this.SOURCE_CLASS);
+          this.syncActionList(list);
+          continue;
+        }
+
+        source.classList.add(this.SOURCE_CLASS);
+
+        const mirror = mirrors[0] ?? this.createMirror();
+        for (const extra of mirrors.slice(1)) extra.remove();
+
+        this.sync(mirror, source, watchlist);
+        this.syncActionList(list);
+      }
     }
   };
 
@@ -1021,24 +1460,49 @@
       const { dubLanguage: language, dubConfidence: confidence } = App.config;
       const signature = PageContext.signature(identity, ids, language, confidence);
 
-      if (this.results.has(signature)) {
-        DubView.render(this.results.get(signature));
-        return;
-      }
+      if (this.renderCached(signature)) return;
+      if (!this.canLookup(signature)) return;
 
-      if (this.active === signature || this.unresolved.has(signature)) return;
-      if (Date.now() < (this.failures.get(signature) ?? 0)) return;
+      await this.lookup({
+        identity,
+        ids,
+        language,
+        confidence,
+        signature,
+        generation: this.generation
+      });
+    },
 
-      const generation = this.generation;
-      const isCurrent = () => generation === this.generation &&
+    renderCached(signature) {
+      if (!this.results.has(signature)) return false;
+      DubView.render(this.results.get(signature));
+      return true;
+    },
+
+    canLookup(signature) {
+      if (this.active === signature || this.unresolved.has(signature)) return false;
+      return Date.now() >= (this.failures.get(signature) ?? 0);
+    },
+
+    isCurrent(identity, signature, generation) {
+      return generation === this.generation &&
         this.active === signature &&
         PageContext.identity()?.key === identity.key;
+    },
 
+    recordResult(signature, dubbed, language) {
+      const label = dubbed ? Providers.mydublist.formatDubLabel(language) : null;
+      this.remember(signature, label);
+      this.failures.delete(signature);
+      DubView.render(label);
+    },
+
+    async lookup({ identity, ids, language, confidence, signature, generation }) {
       this.active = signature;
 
       try {
         const resolved = await AnimeIdResolver.resolve(identity, ids);
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
         if (!resolved?.mal) {
           this.unresolved.add(signature);
@@ -1048,12 +1512,9 @@
         }
 
         const dubbed = await Providers.mydublist.isDubbed(resolved.mal, { language, confidence });
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
-        const label = dubbed ? Providers.mydublist.formatDubLabel(language) : null;
-        this.remember(signature, label);
-        this.failures.delete(signature);
-        DubView.render(label);
+        this.recordResult(signature, dubbed, language);
 
         logger.debug('MyDubList dub result', {
           identity,
@@ -1065,13 +1526,13 @@
           dubbed
         });
       } catch (error) {
-        if (!isCurrent()) return;
+        if (!this.isCurrent(identity, signature, generation)) return;
 
         this.failures.set(signature, Date.now() + FAILURE_COOLDOWN);
         DubView.clear();
         logger.debug('Dub lookup failed', { identity, ids, error: errorMessage(error) });
       } finally {
-        if (this.active === signature) this.active = null;
+        if (generation === this.generation && this.active === signature) this.active = null;
       }
     }
   };
@@ -1493,9 +1954,26 @@
 
     // All interaction is delegated from the overlay, so nothing has to be rebound when controls change
     bind(overlay) {
+      let downTarget = null;
+      let upTarget = null;
+
+      overlay.addEventListener('mousedown', event => {
+        downTarget = event.target;
+        upTarget = null;
+      });
+
+      overlay.addEventListener('mouseup', event => {
+        upTarget = event.target;
+      });
+
       overlay.addEventListener('click', event => {
         const target = event.target;
-        if (target === overlay || target.closest('.rs-settings-close')) return this.cancel();
+        const pressedOverlay = target === overlay && downTarget === overlay && upTarget === overlay;
+        downTarget = null;
+        upTarget = null;
+
+        // A drag that starts inside the modal can release on the backdrop; only a press that both lands on the overlay dismisses it
+        if (pressedOverlay || target.closest('.rs-settings-close')) return this.cancel();
 
         const tab = target.closest('.rs-settings-tab');
         if (tab) return this.switchPanel(tab.dataset.tab);
@@ -1612,13 +2090,12 @@
     framePending: false,
     observer: null,
 
-    // Order matters: the badge clone must exist before the dub row is rendered
     features: Object.freeze([
-      ['status badge', StatusBadgeFeature],
       ['tracking title', TrackingTitleFeature],
       ['timestamps', TimestampFeature],
       ['reviews', ReviewFeature],
       ['overviews', OverviewFeature],
+      ['specials button', SpecialsButtonFeature],
       ['dub info', DubService]
     ]),
 
@@ -1628,7 +2105,6 @@
       const previousPath = this.lastPath;
       this.lastPath = location.pathname;
 
-      StatusBadgeFeature.reset();
       TrackingTitleFeature.reset();
       DubService.cancel();
       DubView.clear();
@@ -1694,7 +2170,7 @@
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class', 'disabled']
       });
     },
 
