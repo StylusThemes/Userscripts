@@ -37,11 +37,9 @@
   const FAILURE_COOLDOWN = 60 * 1000;
   const DUB_CACHE_LIMIT = 100;
   const WETRAKR_PATH_PATTERN = /^\/(shows|movies)\/(\d+)/;
-  const TRACKING_PATH_PATTERN = /^\/(shows|movies)\/.+\/tracking\/?$/;
 
   const SELECTORS = Object.freeze({
     metaBox: '.detail-meta-box--desktop',
-    trackingTitle: '.detail-grid--min .title-stack .we-heading-1 span.we-link-none',
     externalLinks: '.detail-tags a.detail-tag',
     timestampTargets: '.entity-release-date, .detail-status-badge--airing, .media-item__progress-bar-text--episode',
     reviewReadmore: '.comment-card__readmore',
@@ -56,7 +54,7 @@
   });
 
   // Elements the script itself creates or manages. Mutations that only touch these never need a new pass
-  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-tracking-title-link, .rs-specials-mirror';
+  const OWN_NODE_SELECTOR = '.rs-settings-overlay, .rs-dub-info, .rs-specials-mirror';
   const OWN_STYLE_ID = 'rs-profile-menu-visibility';
 
   const DUB_LANGUAGES = MyDubList.LANGUAGES;
@@ -1108,37 +1106,6 @@
     }
   };
 
-  const TrackingTitleFeature = {
-    isTrackingPage() {
-      return TRACKING_PATH_PATTERN.test(location.pathname);
-    },
-
-    parentPath() {
-      return location.pathname.replace(/\/tracking\/?$/, '');
-    },
-
-    reset() {
-      for (const link of $$('a.rs-tracking-title-link')) link.replaceWith(...link.childNodes);
-    },
-
-    apply() {
-      if (!this.isTrackingPage()) return;
-
-      const target = this.parentPath();
-      for (const title of $$(SELECTORS.trackingTitle)) {
-        if (title.closest('a.rs-tracking-title-link')) continue;
-
-        const link = document.createElement('a');
-        link.className = 'rs-tracking-title-link';
-        link.href = target;
-        // The site's own click handler on the title span returns false when its logo toggle is unavailable, which makes Angular call preventDefault(); stop the click in capture so the link still navigates
-        link.addEventListener('click', event => event.stopPropagation(), true);
-        title.before(link);
-        link.appendChild(title);
-      }
-    }
-  };
-
   const TimestampFeature = {
     apply() {
       let converted = 0;
@@ -2091,7 +2058,6 @@
     observer: null,
 
     features: Object.freeze([
-      ['tracking title', TrackingTitleFeature],
       ['timestamps', TimestampFeature],
       ['reviews', ReviewFeature],
       ['overviews', OverviewFeature],
@@ -2105,7 +2071,6 @@
       const previousPath = this.lastPath;
       this.lastPath = location.pathname;
 
-      TrackingTitleFeature.reset();
       DubService.cancel();
       DubView.clear();
 
