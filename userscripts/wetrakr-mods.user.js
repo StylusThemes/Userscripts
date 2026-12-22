@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name          WeTrakr - Mods
-// @version       3.0.0
+// @version       3.0.1
 // @description   Modifications and enhancements for WeTrakr
 // @author        Journey Over
 // @license       MIT
@@ -248,7 +248,7 @@
     /* ===== Tracking Title ===== */
     /* Tracking title links back to the detail page */
     .rs-tracking-title-link { text-decoration: none !important; color: inherit !important; cursor: pointer; }
-    .rs-tracking-title-link:hover { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
+    .rs-tracking-title-link:hover, .we-link-none:hover  { color: var(--bs-link-hover-color-rgb) !important; text-decoration: underline !important; }
 
     /* ===== Popularity Block ===== */
     /* Match the sidebar card treatment used by the info block */
