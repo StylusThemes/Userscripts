@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name          WeTrakr - Mods
-// @version       3.0.1
+// @version       3.0.2
 // @description   Modifications and enhancements for WeTrakr
 // @author        Journey Over
 // @license       MIT
@@ -202,23 +202,20 @@
     [data-block="anime_vote"]:not(:has(anime-vote-box *)) { display: none !important; }
     /* Actor Credit Bar */
     .media-item__sort-badge { background: #6B3041 !important; }
-    /* Tag buttons font size */
-    .detail-status-badge--genre { font-size: 12px !important; }
+    /* Status badges font size */
+    .detail-status-badge { font-size: 12px !important; }
 
     /* ===== Title Stacks: Movies + Shows ===== */
     /* Title stack layout */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; justify-content: flex-start !important; align-items: flex-start !important; height: auto !important; flex: 0 0 auto !important; gap: 8px !important; }
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > * { flex: 0 0 auto !important; width: auto !important; max-width: 100%; }
-    /* Inline title and certification */
+    /* Title layout */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 { display: block !important; line-height: 1.2; }
-    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack > h1 .detail-certification { display: inline-flex !important; vertical-align: middle; margin-inline-start: 8px; }
+    /* Keep the native certification badge styling in the status row */
+    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .title-stack .detail-status-line--above .detail-certification { display: inline-flex !important; align-items: center; align-self: center !important; margin: 0 !important; line-height: 1.2 !important; vertical-align: middle; }
     /* Title stack ordering */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-meta-line { order: 1; }
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack > .detail-status-line:not(.detail-status-line--above):not(.detail-meta-line) { order: 2; }
-    /* Hide the native season status badge */
-    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-status-badge--season { display: none !important; }
-    /* Recreate the season complete badge beside the series status */
-    .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack:has(.detail-status-badge--season .fa-check) > .detail-status-line--above::after { content: "Season complete"; display: inline-flex; align-items: center; align-self: flex-start; font-size: var(--font-size-2); font-weight: 600; letter-spacing: 0.6px; padding: 3px 8px; border-radius: var(--radius-1); text-transform: uppercase; background: rgba(255, 255, 255, .15); color: #fff; line-height: 1.4; margin-left: 6px; }
     /* Remove the leading metadata separator */
     .detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack .detail-meta-line::before { display: none !important; }
     /* Metadata text color */
@@ -1243,6 +1240,61 @@
     }
   };
 
+  // Moves the certification badge beside the status badges above the title while keeping its native bordered styling
+  const CertificationBadgeFeature = {
+    STACK_SELECTOR: '.detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack',
+    SOURCE_SELECTOR: '.detail-certification',
+    ABOVE_SELECTOR: '.detail-status-line--above',
+    BADGE_CLASS: 'detail-status-badge',
+    EXTRA_CLASS: 'detail-meta-line__extra',
+    MARKER_ATTR: 'data-rs-certification',
+
+    apply() {
+      for (const stack of $$(this.STACK_SELECTOR)) {
+        const aboveLine = [...stack.children].find(child => child.matches(this.ABOVE_SELECTOR));
+        if (!aboveLine) continue;
+
+        const badges = [...$$(this.SOURCE_SELECTOR, stack)];
+        const candidates = badges.filter(badge => !badge.closest(this.ABOVE_SELECTOR));
+        const source = candidates.find(badge => getComputedStyle(badge).display !== 'none');
+        if (!source) continue;
+
+        for (const old of $$(`[${this.MARKER_ATTR}]`, stack)) old.remove();
+        for (const badge of badges) {
+          if (badge !== source && badge.closest(this.ABOVE_SELECTOR)) badge.remove();
+        }
+
+        source.classList.remove(this.EXTRA_CLASS, this.BADGE_CLASS);
+        source.removeAttribute(this.MARKER_ATTR);
+        aboveLine.appendChild(source);
+      }
+    }
+  };
+
+  // Moves the site's own season-complete badge beside the series status while leaving its Angular node and handlers intact
+  const SeasonBadgeFeature = {
+    STACK_SELECTOR: '.detail-grid:not(.detail-grid--season, .detail-grid--episode, .detail-grid--person) .detail-grid__info .detail-info .title-stack',
+    BADGE_SELECTOR: '.detail-status-badge--season',
+    ABOVE_SELECTOR: '.detail-status-line--above',
+
+    apply() {
+      for (const stack of $$(this.STACK_SELECTOR)) {
+        const aboveLine = [...stack.children].find(child => child.matches(this.ABOVE_SELECTOR));
+        if (!aboveLine) continue;
+
+        const badges = [...$$(this.BADGE_SELECTOR, stack)];
+        const source = badges.find(badge => !badge.closest(this.ABOVE_SELECTOR));
+        if (!source) continue;
+
+        for (const duplicate of badges) {
+          if (duplicate !== source && duplicate.closest(this.ABOVE_SELECTOR)) duplicate.remove();
+        }
+
+        aboveLine.appendChild(source);
+      }
+    }
+  };
+
   // Keeps the site's specials toggle working while presenting it inside the tracking card
   const SpecialsButtonFeature = {
     MIRROR_CLASS: 'rs-specials-mirror',
@@ -2061,6 +2113,8 @@
       ['timestamps', TimestampFeature],
       ['reviews', ReviewFeature],
       ['overviews', OverviewFeature],
+      ['season badge', SeasonBadgeFeature],
+      ['certification badge', CertificationBadgeFeature],
       ['specials button', SpecialsButtonFeature],
       ['dub info', DubService]
     ]),
